@@ -266,7 +266,7 @@
     <script type="module">
         // --- 1. Imports ---
         import elementResizeDetectorMaker from 'https://esm.sh/element-resize-detector';
-        import { forceCollide, forceManyBody, forceLink, forceX, forceY, forceCenter } from 'https://esm.sh/d3-force';
+        import { forceCollide, forceManyBody, forceLink, forceX, forceY, forceCenter, } from 'https://esm.sh/d3-force';
         import { CSS2DRenderer, CSS2DObject } from 'https://esm.sh/three/examples/jsm/renderers/CSS2DRenderer.js';
 
         // --- 2. DOM Element References (Constants) ---
@@ -285,7 +285,7 @@
 
         // --- 3. Configuration Constants ---
         // Graph interaction
-        const ZOOM_DEFAULTS = { initial: 1.05, duration: 140, step: 0.77, animation: 210 };
+        const ZOOM_DEFAULTS = { initial: 0.777, duration: 42, step: 0.77, animation: 210 };
         const PAN_DEFAULTS = { step: 49, animation: 140 };
         const NODE_SIZE_BASE = 10.5;
         const NODE_PADDING_FACTOR = 0.07;
@@ -297,12 +297,14 @@
             'page': '🗎',
             'category': '🗂️',
             'tag': '🏷️',
-            'keyword': '🔑',
+            'keyword': '⚿',
             'author': '✍️',
             'location': '📍',
             'person': '👤',
-            'organization': '會',
+            'organization': '⊛',
             'norp': '👥',
+            'time': '',
+            'rosa': '',
             'custom_meta': '🛈',
             'default': '🌐'
         };
@@ -326,6 +328,8 @@
         let locationSize = 2.1;
         let organizationSize = 2.1;
         let norpSize = 2.1;
+        let timeSize = 0.77;
+        let rosaSize = 5.3;
         let customMetaSize = 2.1;
         let textFontSizeMultiplier = 0.35;
         let linkDistanceMultiplier = 0.42;
@@ -333,7 +337,7 @@
         let linkWidth = 0.07;
         let currentFilterType = 'all'; // Keep track of the current type filter
         let chargeStrength = -420;
-        let linkStrength = 0.5;
+        let linkStrength = 0.7;
         let chargeDistanceMin = 1;
         let chargeDistanceMax = 2100;
         let velocityDecay = 0.098;
@@ -444,7 +448,7 @@
          */
         function drawNodeCanvasObject(node, ctx, globalScale) {
             const emoji = EMOJI_MAP[node.type] || EMOJI_MAP['default'];
-            const labelText = `${EMOJI_MAP[node.type] || ''}`;
+            let labelText = `${EMOJI_MAP[node.type] || ''}`;
 
             let baseNodeSize = calculateNodeDisplaySize(node, globalScale);
 
@@ -701,10 +705,6 @@
             graphhr.classList.toggle('display-none');
             infoPanel.classList.toggle('menu-fullscreen');
             const isFullscreen = graphContainer.classList.contains('fullscreen');
-
-            if (GraphInstance) {
-                // do something
-            }
         }
 
         /**
@@ -861,7 +861,6 @@
                     const languageMatch = node.language && node.language.toLowerCase().includes(searchTerm);
                     const contentMatch = node.content && node.content.toLowerCase().includes(searchTerm);
 
-
                     if (nameMatch || typeMatch || tagsMatch || categoriesMatch || keywordsMatch || descriptionMatch || authorMatch) {
                         tempVisibleNodes.add(node.id);
                         return true;
@@ -895,9 +894,7 @@
                 .nodeCanvasObject(drawNodeCanvasObject)
                 .nodePointerAreaPaint(paintNodePointerArea)
                 .linkWidth(linkWidth)
-                .linkAutoColorBy('type')
-                .linkDirectionalParticles("value")
-                .linkDirectionalParticleSpeed(d => d.value * 0.001)
+                .linkColor('#777') // ToDo: Set for type
                 .d3AlphaDecay(alphaDecay) // Simulation cool down
                 .d3VelocityDecay(velocityDecay) // Simulates the medium resistance.
                 .cooldownTime(cooldownTime)
@@ -952,6 +949,7 @@
                 else{
                     graphData = await cache.json();
                 }
+
 
                 // Pre-process nodes to calculate connection counts
                 calculateNodeConnections(graphData.nodes, graphData.links);

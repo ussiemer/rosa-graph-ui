@@ -22,9 +22,13 @@ import time
 # Loading environment variables
 load_dotenv()
 
+# Logging
+logger = logging.getLogger(__name__)
+
 # Spacy models
 '''
-    https://spacy.io/models
+    url: https://spacy.io/models
+    license:
 
     # multi_lang_small
     xx_ent_wiki_sm
@@ -38,10 +42,10 @@ load_dotenv()
 try:
     nlp = spacy.load("en_core_web_lg", disable=["tok2vec", "tagger", "parser", "attribute_ruler", "lemmatizer"])
     #nlp = spacy.load("de_core_news_lg", disable=["tok2vec", "tagger", "parser", "attribute_ruler", "lemmatizer"])
-    print("SpaCy model 'en_core_web_sm' loaded successfully.")
+    logger.info("SpaCy model 'en_core_web_sm' loaded successfully.")
 except OSError:
-    print("SpaCy model 'en_core_web_sm' not found. Please run: python -m spacy download en_core_web_sm")
-    print("NER functionality will be skipped.")
+    logger.info("SpaCy model 'en_core_web_sm' not found. Please run: python -m spacy download en_core_web_sm")
+    logger.info("NER functionality will be skipped.")
     nlp = None
 
 # Init Quart
@@ -236,11 +240,20 @@ def process_content_item(item, item_type):
     '''
         Function to process text content
 
+        Args:
+            - item
+            - item_type
+
+        Returns:
+
+
+
         ToDo:
             - word filter
             - min char
             - max char
             -
+
     '''
 
     node_id = item['title']
@@ -262,7 +275,7 @@ def process_content_item(item, item_type):
             'custom_meta': item.get('custom_meta', [])
         }
     else:
-        print(f"WARNING: Duplicate node ID '{node_id}' detected. A node is being overwritten. Ensure your content titles/names are unique.")
+        logger.info(f"WARNING: Duplicate node ID '{node_id}' detected. A node is being overwritten. Ensure your content titles/names are unique.")
 
     # Add author node and link
     author_name = item.get('author')
@@ -376,14 +389,17 @@ def process_content_item(item, item_type):
         add_locations_as_nodes_and_links(locations, node_id, node_path)
         add_organizations_as_nodes_and_links(organizations, node_id, node_path)
         add_norps_as_nodes_and_links(norps, node_id, node_path)
-        print('🐈‍⬛')
+        logger.info('🐈‍⬛\\n')
 
         #persons_de, locations_de = analyze_text_for_entities(item_content, nlp_de)
         #persons, locations = analyze_text_for_entities(item_content, nlp)
         #add_persons_as_nodes_and_links(persons, node_id, node_path)
         #add_locations_as_nodes_and_links(locations_de, node_id, node_path)
 
-        # ToDo: Build language pipeline
+        # ToDo:
+        #       - Build language pipeline
+        #       - Check for language first
+        #
 
 def analyze_text_for_keywords(text_content, num_keywords=42):
     '''
@@ -398,7 +414,7 @@ def analyze_text_for_keywords(text_content, num_keywords=42):
     content = TextBlob(text_content)
     noun_phrases = content.noun_phrases
 
-    print(f"All extracted noun phrases: {noun_phrases}")
+    logger.info(f"All extracted noun phrases: {noun_phrases}")
 
     # Count the frequency of each noun phrase
     # Using Counter to get a dictionary of noun phrase frequencies
@@ -412,7 +428,7 @@ def analyze_text_for_keywords(text_content, num_keywords=42):
     # so we extract the first element of each tuple
     result_phrases = [phrase for phrase, count in top_n_phrases]
 
-    print(f"Top {num_keywords} noun phrases by frequency (with counts for context): {top_n_phrases}")
+    logger.info(f"Top {num_keywords} noun phrases by frequency (with counts for context): {top_n_phrases}")
 
     return result_phrases
 
@@ -485,19 +501,19 @@ async def cache_locations(node_id, node_data, read_only=False):
                     cached_data = json.load(f)
                     return cached_data
             except Exception as e:
-                print(f"Error reading cache for {node_id}: {e}")
+                logger.info(f"Error reading cache for {node_id}: {e}")
         return None
     else:
         try:
             if 'lat' in node_data and 'lon' in node_data and (node_data['lat'] != 0 or node_data['lon'] != 0):
                 with open(cache_filepath, 'w', encoding='utf-8') as f:
                     json.dump({'id': node_data['id'], 'lat': node_data['lat'], 'lon': node_data['lon']}, f)
-                print(f"Cached location for '{node_data.get('name', node_data['id'])}' to '{cache_filepath}'")
+                logger.info(f"Cached location for '{node_data.get('name', node_data['id'])}' to '{cache_filepath}'")
             else:
-                print(f"Skipping cache for '{node_data.get('name', node_data['id'])}' as no valid lat/lon data is present.")
+                logger.info(f"Skipping cache for '{node_data.get('name', node_data['id'])}' as no valid lat/lon data is present.")
             return node_data
         except Exception as e:
-            print(f"Error writing cache for {node_id}: {e}")
+            logger.info(f"Error writing cache for {node_id}: {e}")
             return None
 
 def process_location_node_sync(node_id):
@@ -512,7 +528,7 @@ def process_location_node_sync(node_id):
 
     node_data = nodes.get(node_id)
     if not node_data:
-        print(f"Node '{node_id}' not found in global nodes dictionary. Skipping.")
+        logger.info(f"Node '{node_id}' not found in global nodes dictionary. Skipping.")
         return False
 
     location_name = node_data['name']
@@ -522,7 +538,7 @@ def process_location_node_sync(node_id):
 
     # This function is now only called for items that need geocoding
     if not GEOCODE_API_KEY:
-        print("GEOCODE_API_KEY is not set. Skipping geocoding.")
+        logger.info("GEOCODE_API_KEY is not set. Skipping geocoding.")
         return False
     else:
         geocoding_api_called = True
@@ -530,7 +546,7 @@ def process_location_node_sync(node_id):
         geocode_url = f"{GEOCODE_BASE_URL}{encoded_address}&api_key={GEOCODE_API_KEY}"
 
         try:
-            print(f"Geocoding '{location_name}' (ID: {node_id}) using urllib...")
+            logger.info(f"Geocoding '{location_name}' (ID: {node_id}) using urllib...")
             with urllib.request.urlopen(geocode_url) as response:
                 if response.status >= 400:
                     raise urllib.error.HTTPError(response.url, response.status, f"HTTP Error: {response.status}", response.headers, None)
@@ -544,25 +560,25 @@ def process_location_node_sync(node_id):
                         lon = float(first_result['lon'])
 
                         nodes[node_id].update({'lat': lat, 'lon': lon})
-                        print(f"Geocoded '{location_name}' (ID: {node_id}): Lat={lat}, Lon={lon}")
+                        logger.info(f"Geocoded '{location_name}' (ID: {node_id}): Lat={lat}, Lon={lon}")
                         # Cache the newly geocoded item
                         asyncio.run(cache_locations(node_id, nodes[node_id]))
                         geocoding_successful = True
                     else:
-                        print(f"Could not find 'lat' or 'lon' in the first result for '{location_name}' (ID: {node_id}).")
+                        logger.info(f"Could not find 'lat' or 'lon' in the first result for '{location_name}' (ID: {node_id}).")
                 else:
-                    print(f"No results found for '{location_name}' (ID: {node_id}) from geocoding API.")
+                    logger.info(f"No results found for '{location_name}' (ID: {node_id}) from geocoding API.")
 
         except urllib.error.HTTPError as e:
-            print(f"HTTP error during geocoding '{location_name}' (ID: {node_id}): {e.code} - {e.reason}")
+            logger.info(f"HTTP error during geocoding '{location_name}' (ID: {node_id}): {e.code} - {e.reason}")
         except urllib.error.URLError as e:
-            print(f"Network error during geocoding '{location_name}' (ID: {node_id}): {e.reason}")
+            logger.info(f"Network error during geocoding '{location_name}' (ID: {node_id}): {e.reason}")
         except Exception as e:
-            print(f"An unexpected error occurred during geocoding '{location_name}' (ID: {node_id}): {e}")
+            logger.error(f"An unexpected error occurred during geocoding '{location_name}' (ID: {node_id}): {e}")
 
     # --- Reversion Logic ---
     if not geocoding_successful and original_type == 'location':
-        print(f"Geocoding failed for '{location_name}' (ID: {node_id}). Reverting type to 'keyword' and removing lat/lon.")
+        logger.info(f"Geocoding failed for '{location_name}' (ID: {node_id}). Reverting type to 'keyword' and removing lat/lon.")
         nodes[node_id]['type'] = 'keyword'
         if 'lat' in nodes[node_id]:
             del nodes[node_id]['lat']
@@ -575,17 +591,24 @@ def process_location_node_sync(node_id):
 
 async def get_locations_for_nodes():
     '''
+        Get locations from geocode api
+
         - Get locations from nodes
         - Check if cached (preliminary asynchronous check)
         - Get lat and lon from geocode api (if not cached)
         - Applies a 2-second delay between *initiating* each geocoding task that hits the API.
         - Write lat and lon to node (if not cached)
+
+        Args:
+
+        Returns:
+
     '''
     global loop
     global nodes
     locations_to_process_ids = []
 
-    print(nodes)
+    logger.info(nodes)
 
     for node_id, node_data in nodes.items():
         if node_data['type'] == 'location' and ('lat' not in node_data or 'lon' not in node_data or (node_data['lat'] == 0 and node_data['lon'] == 0)):
@@ -593,10 +616,10 @@ async def get_locations_for_nodes():
                 locations_to_process_ids.append(node_id)
 
     if not locations_to_process_ids:
-        print("No new locations to geocode.")
+        logger.info("No new locations to geocode.")
         return
 
-    print(f"Found {len(locations_to_process_ids)} locations to check/geocode.")
+    logger.info(f"Found {len(locations_to_process_ids)} locations to check/geocode.")
 
     # 1. First, concurrently check the cache for all identified potential locations
     cache_check_tasks = []
@@ -615,16 +638,16 @@ async def get_locations_for_nodes():
         if cached_data and 'lat' in cached_data and 'lon' in cached_data and (cached_data['lat'] != 0 or cached_data['lon'] != 0):
             # Update the global nodes dictionary as this was loaded from cache
             nodes[node_id].update({'lat': cached_data['lat'], 'lon': cached_data['lon']})
-            print(f"Loaded '{nodes[node_id]['name']}' (ID: {node_id}) from cache: Lat={cached_data['lat']}, Lon={cached_data['lon']}")
+            logger.info(f"Loaded '{nodes[node_id]['name']}' (ID: {node_id}) from cache: Lat={cached_data['lat']}, Lon={cached_data['lon']}")
         else:
             # This item was not in cache, so it needs geocoding
             uncached_location_ids.append(node_id)
 
     if not uncached_location_ids:
-        print("All potential locations were found in cache. No geocoding needed.")
+        logger.info("All potential locations were found in cache. No geocoding needed.")
         return
 
-    print(f"Found {len(uncached_location_ids)} uncached locations requiring geocoding.")
+    logger.info(f"Found {len(uncached_location_ids)} uncached locations requiring geocoding.")
 
     # 3. Now, process only the uncached items with the required delay
     geocoding_tasks = []
@@ -639,7 +662,7 @@ async def get_locations_for_nodes():
 
         if current_time < next_allowed_initiation_time:
             sleep_duration = next_allowed_initiation_time - current_time
-            print(f"Waiting {sleep_duration:.2f} seconds before initiating geocoding for '{nodes[node_id_to_process]['name']}' (ID: {node_id_to_process})...")
+            logger.info(f"Waiting {sleep_duration:.2f} seconds before initiating geocoding for '{nodes[node_id_to_process]['name']}' (ID: {node_id_to_process})...")
             await asyncio.sleep(sleep_duration)
 
         # Submit the task to the executor (which will make the blocking API call)
@@ -651,7 +674,7 @@ async def get_locations_for_nodes():
     # Wait for all geocoding tasks to complete
     await asyncio.gather(*geocoding_tasks)
 
-    print("Finished processing locations.")
+    logger.info("Finished processing locations.")
 
 def get_non_default_metadata(post_metadata, known_keys):
     """
@@ -684,7 +707,7 @@ def register_markdown_content_routes(app_instance: Quart, folder_name: str, base
     base_content_path = os.path.join(app_instance.root_path, folder_name)
 
     if not os.path.exists(base_content_path):
-        print(f"Warning: Content folder '{folder_name}' not found at {base_content_path}")
+        logger.info(f"Warning: Content folder '{folder_name}' not found at {base_content_path}")
         return
 
     routes_to_register = {}
@@ -736,13 +759,13 @@ def register_markdown_content_routes(app_instance: Quart, folder_name: str, base
                 existing_filepath, existing_slug, existing_endpoint_name = routes_to_register[current_route_path]
 
                 if slug_from_filename == 'index' and existing_slug != 'index':
-                    print(f"Info: '{current_route_path}' from '{full_filepath}' (index) overwrites existing route from '{existing_filepath}'.")
+                    logger.info(f"Info: '{current_route_path}' from '{full_filepath}' (index) overwrites existing route from '{existing_filepath}'.")
                     routes_to_register[current_route_path] = (full_filepath, slug_from_filename, current_endpoint_name)
                 elif existing_slug == 'index' and slug_from_filename != 'index':
-                    print(f"Info: '{current_route_path}' from '{full_filepath}' (non-index) is ignored, '{existing_filepath}' (index) takes precedence.")
+                    logger.info(f"Info: '{current_route_path}' from '{full_filepath}' (non-index) is ignored, '{existing_filepath}' (index) takes precedence.")
                     continue
                 else:
-                    print(f"Warning: Route conflict for '{current_route_path}'. Overwriting existing registration from '{existing_filepath}' with '{full_filepath}'.")
+                    logger.info(f"Warning: Route conflict for '{current_route_path}'. Overwriting existing registration from '{existing_filepath}' with '{full_filepath}'.")
                     routes_to_register[current_route_path] = (full_filepath, slug_from_filename, current_endpoint_name)
             else:
                 routes_to_register[current_route_path] = (full_filepath, slug_from_filename, current_endpoint_name)
@@ -812,14 +835,14 @@ def register_markdown_content_routes(app_instance: Quart, folder_name: str, base
                     base_url = base_url
                 )
             except FileNotFoundError:
-                print(f"Error: Markdown file not found at {fp}")
+                logger.info(f"Error: Markdown file not found at {fp}")
                 abort(404)
             except Exception as e:
-                print(f"Error processing Markdown file {os.path.basename(fp)}: {e}")
+                logger.info(f"Error processing Markdown file {os.path.basename(fp)}: {e}")
                 abort(500)
 
         app_instance.add_url_rule(route_path, endpoint=endpoint_name, view_func=content_view_func_for_route_closure)
-        print(f"Registered {folder_name} route: {route_path} (endpoint: {endpoint_name}) -> {full_filepath}")
+        logger.info(f"Registered route: {route_path} (endpoint: {endpoint_name})")
 
 def format_datetime(dt_object):
     """
@@ -848,13 +871,13 @@ def save_graph_to_disk():
             'nodes': graph_nodes,
             'links': links
         }
-        print(graph_nodes)
+        logger.info(graph_nodes)
         # Save to GRAPH_CACHE_PATH using the json_serial function for non-standard types
         with open(GRAPH_CACHE_PATH, 'w', encoding='utf-8') as f:
             json.dump(data_to_save, f, indent=4)
-        print(f"Graph data saved to {GRAPH_CACHE_PATH} at {datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
+        logger.info(f"Graph data saved to {GRAPH_CACHE_PATH} at {datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
     except Exception as e:
-        print(f"Error saving graph data to {GRAPH_CACHE_PATH}: {e}")
+        logger.info(f"Error saving graph data to {GRAPH_CACHE_PATH}: {e}")
 
 # - - - Routes
 @app.route('/')
@@ -900,7 +923,7 @@ async def get_texts():
 
         # Check if the text folder exists
         if not os.path.exists(base_markdown_path):
-            print(f"Warning: Pages folder '{PAGES_FOLDER}' not found at {base_markdown_path}")
+            logger.info(f"Warning: Pages folder '{PAGES_FOLDER}' not found at {base_markdown_path}")
             return []
 
         # Use os.walk to traverse directories and files recursively
@@ -949,12 +972,12 @@ async def get_texts():
                                 current_page_lastmod = format_datetime(dt_obj)
                             except ValueError:
                                 # If string parsing fails for both formats
-                                print(f"Warning: Invalid date string format for {filename} "
+                                logger.info(f"Warning: Invalid date string format for {filename} "
                                     f"(front matter 'lastmod'/'date'): '{raw_page_date}'. "
                                     f"Expected %Y-%m-%d or %Y-%m-%d %H:%M.")
                     elif raw_page_date is not None:
                         # Handle cases where 'lastmod' is present but of an unexpected type
-                        print(f"Warning: Unexpected date type for {filename} "
+                        logger.info(f"Warning: Unexpected date type for {filename} "
                             f"(front matter 'lastmod'/'date'): {type(raw_page_date)}. "
                             f"Date not processed from front matter.")
 
@@ -1067,21 +1090,32 @@ async def get_graph_data():
             'nodes': graph_nodes,
             'links': links
         }
-        print(graph_nodes)
+        logger.info(graph_nodes)
         # Save to GRAPH_CACHE_PATH using the json_serial function for non-standard types
         with open(GRAPH_CACHE_PATH, 'w', encoding='utf-8') as f:
             json.dump(data_to_save, f, indent=4)
-        print(f"Graph data saved to {GRAPH_CACHE_PATH} at {datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
+        logger.info(f"Graph data saved to {GRAPH_CACHE_PATH} at {datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
     except Exception as e:
-        print(f"Error saving graph data to {GRAPH_CACHE_PATH}: {e}")
+        logger.info(f"Error saving graph data to {GRAPH_CACHE_PATH}: {e}")
 
     return jsonify({'nodes': graph_nodes, 'links': links})
 
 @app.route('/api/geolocation', methods=['GET'])
 async def geolocation():
     '''
+        Geolocation route
+
+        Args/Params:
+            - node_id
+
+        Returns:
+            -
+
         ToDo:
-        - process_location_node_sync
+            - process_location_node_sync
+            - nodes should request one item at time when in view (lazy loading) - yes in the graph
+            - write graph to cache
+            - tell frontend that there is new data (event loop / websocket)
     '''
 
     geolocations = await get_locations_for_nodes()
@@ -1125,16 +1159,17 @@ async def startup():
             nodes = {node['id']: node for node in nodes_list if 'id' in node}
 
             links = graph_data.get('links', [])
-            print("Graph loaded successfully from cache.")
+            logger.info("Graph loaded successfully from cache.")
         except FileNotFoundError:
-            print("Error: graph.json not found, even though os.path.exists returned True. This is unexpected.")
+            logger.error("Error: graph.json not found, even though os.path.exists returned True. This is unexpected.")
         except json.JSONDecodeError:
-            print("Error: Could not decode graph.json. It might be corrupted or malformed.")
+            logger.error("Error: Could not decode graph.json. It might be corrupted or malformed.")
         except Exception as e:
-            print(f"An unexpected error occurred while loading graph.json: {e}")
+            logger.error(f"An unexpected error occurred while loading graph.json: {e}")
 
     # Get event loop
     loop = asyncio.get_event_loop()
 
 if __name__ == '__main__':
+    logging.basicConfig(filename='app.log', level=logging.INFO)
     asyncio.run(app.run_task())

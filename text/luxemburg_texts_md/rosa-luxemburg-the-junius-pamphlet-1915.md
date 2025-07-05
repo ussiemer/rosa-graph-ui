@@ -1,36 +1,28 @@
 ---
 title: "Rosa Luxemburg: The Junius Pamphlet (1915)"
 author: "Rosa Luxemburg"
-date: 2025-06-24 22:16
+date: 1915-02-24 13:12
 type: page
----
-Rosa Luxemburg: The Junius Pamphlet (1915)
-MIA
-:
-Marxist Writers
-:
-Luxemburg
-Rosa Luxemburg
-The Junius Pamphlet
-The Crisis of German Social Democracy
-(1915)
-Written:
-February–April 1915 (while in prison).
-First Published:
-In Zurich, February 1916, and illegally distributed in Germany.
-Source:
-Politische Schriften
-, pp.229-43, pp.357-72.
-Translated:
-(from the German) by Dave Hollis.
-Transcription/Markup:
-Dave Hollis, Brian Baggins,
-Einde O’Callaghan
-.
-Copyleft:
+license: "Copyleft:
 Luxemburg Internet Archive (marxists.org) 1996, 1999, 2003. Permission is granted to copy and/or distribute this document under the terms of the
 GNU Free Documentation License
-.
+."
+source: "Politische Schriften
+, pp.229-43, pp.357-72."
+written: "February–April 1915 (while in prison)."
+published: "In Zurich, February 1916, and illegally distributed in Germany."
+translated:
+    - Dave Hollis
+transcribed:
+    - Dave Hollis
+    - Brian Baggins,
+    - Einde O’Callaghan
+---
+Rosa Luxemburg: The Junius Pamphlet (1915)
+
+The Crisis of German Social Democracy
+(1915)
+
 Chapter 1
 Chapter 2
 Chapter 3
