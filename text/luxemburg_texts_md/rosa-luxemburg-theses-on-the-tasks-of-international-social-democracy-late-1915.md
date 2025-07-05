@@ -1,0 +1,54 @@
+---
+title: "Rosa Luxemburg: Theses on the Tasks of International Social-Democracy (Late 1915)"
+author: "Rosa Luxemburg"
+date: 2025-06-24 22:16
+type: page
+---
+Rosa Luxemburg: Theses on the Tasks of International Social-Democracy (Late 1915)
+Rosa Luxemburg
+From the Archives of Marxism
+Theses on the Tasks of
+International Social-Democracy
+(Late 1915)
+Written:
+Late 1915.
+Source:
+Fourth International
+(Amsterdam),
+No. 8
+, Winter 1959/60, pp. 20–21.
+Transcription/Markup:
+Einde O’Callaghan
+for the
+Marxists’ Internet Archive
+.
+Online Version:
+Rosa Luxemburg Internet Archive (marxists.org) 2000.
+A large number of comrades from different parts of Germany
+
+have adopted the following theses, which constitute an application of the Erfurt program to the contemporary problems of international socialism.
+1. The world war has annihilated the work of 40 years of European socialism: by destroying the revolutionary proletariat as a political force; by destroying the moral prestige of socialism; by scattering the workers’ International; by setting its Sections one against the other in fratricidal massacre; and by tying the aspirations and hopes of the masses of the people of the main countries in which capitalism has developed to the destinies of imperialism.
+2. By their vote for war credits and by their proclamation of national unity, the official leaderships of the socialist parties in Germany, France and England (with the exception of the Independent Labour Party) have reinforced imperialism, induced the masses of the people to suffer patiently the misery and horrors of the war, contributed to the unleashing, without restraint, of imperialist frenzy, to the prolongation of the massacre and the increase in the number of its victims, and assumed their share in the responsibility for the war itself and for its consequences.
+3. This tactic of the official leaderships of the Parties in the belligerent countries, and in the first place in Germany, until recently at the head of the International, constitutes a betrayal of the elementary principles of international socialism, of the vital interests of the working class, and of all the democratic interests of the peoples. By this alone socialist policy is condemned to impotence even in those countries where the leaders have remained faithful to their principles: Russia, Serbia, Italy and – with hardly an exception – Bulgaria.
+4. By this alone official social democracy in the principal countries has repudiated the class struggle in war time and adjourned it until after the war; it has guaranteed to the ruling classes of all countries a delay in which to strengthen, at the proletariat’s expense, and in a monstrous fashion, their economic, political and moral positions.
+5. The world war serves neither the national defense nor the economic or political interests of the masses of the people whatever they may be. It is but the product of the imperialistic rivalries between the capitalist classes of the different countries for world hegemony and for the monopoly in the exploitation and oppression of areas still not under the heel of capital. In the era of the unleashing of this imperialism, national wars are no longer possible. National interests serve only as the pretext for putting the laboring masses of the people under the domination of their mortal enemy, imperialism.
+6. The policy of the imperialist states and the imperialist war cannot give to a single oppressed nation its liberty and its independence. The small nations, the ruling classes of which are the accomplices of their partners in the big states, constitute only the pawns on the imperialist chessboard of the great powers, and are used by them, just like their own working masses, in wartime, as instruments, to be sacrificed to capitalist interests after the war.
+7. The present world war signifies, under these conditions, either in the case of “defeat” or of “victory”, a defeat for socialism and democracy. It increases, whatever the outcome – excepting the revolutionary intervention of the international proletariat – and strengthens militarism, national antagonisms, and economic rivalries in the world market. It accentuates capitalist exploitation and reaction in the domain of internal policy, renders the influence of public opinion precarious and derisory, and reduces parliaments to tools more and more obedient to imperialism. The present world war carries within itself the seeds of new conflicts.
+8. World peace cannot be assured by projects utopian or, at bottom, reactionary, such as tribunals of arbitration by capitalist diplomatists, diplomatic “disarmament” conventions, “the freedom of the seas,” abolition of the right of maritime arrest, “the United States of Europe,” a “customs union for central Europe,” buffer states, and other illusions. Imperialism, militarism and war can never be abolished nor attenuated so long as the capitalist class exercises, uncontested, its class hegemony. The sole means of successful resistance, and the only guarantee of the peace of the world, is the capacity for action and the revolutionary will of the international proletariat to hurl its full weight into the balance.
+9. Imperialism, as the last phase in the life, and the highest point in the expansion, of the world hegemony of capital, is the mortal enemy of the proletariat of all countries. But under its rule, just as in the preceding stages of capitalism, the forces of its mortal enemy have increased in pace with its development. It accelerates the concentration of capital, the pauperisation of the middle classes, the numerical reinforcement of the proletariat; arouses more and more resistance from the masses; and leads thereby to an intensified sharpening of class antagonisms. In peace time as in war, the struggle of the proletariat as a class has to be concentrated first of all against imperialism. For the international proletariat, the struggle against imperialism is at the same time the struggle for power, the decisive settling of accounts between socialism and capitalism. The final goal of socialism will be realised by the international proletariat only if it opposes imperialism all along the line, and if it makes the issue: “war against war” the guiding line of its practical policy; and on condition that it deploys all its forces and shows itself ready, by its courage to the point of extreme sacrifice, to do this.
+10. In this framework, socialism’s principal mission today is to regroup the proletariat of all countries into a living revolutionary force; to make it, through a powerful international organization which has only one conception of its tasks and interests, and only one universal tactic appropriate to political action in peace and war alike, the decisive factor in political life: so that it may fulfil its historic mission.
+11. The war has smashed the Second International. Its inadequacy has been demonstrated by its incapacity to place an effective obstacle in the way of the segmentation of its forces behind national boundaries in time of war, and to carry through a common tactic and action by the proletariat in all countries.
+12. In view of the betrayal, by the official representatives of the socialist parties in the principal countries, of the aims and interests of the working class; in view of their passage from the camp of the working-class International to the political camp of the imperialist bourgeoisie; it is vitally necessary for socialism to build a new workers’ International, which will take into its own hands the leadership and co-ordination of the revolutionary class struggle against world imperialism.
+To accomplish its historic mission, socialism must be guided by the following principles:
+1. The class struggle against the ruling classes within the boundaries of the bourgeois states, and international solidarity of the workers of all countries, are the two rules of life, inherent in the working class in struggle and of world-historic importance to it for its emancipation. There is no socialism without international proletarian solidarity, and there is no socialism without class struggle. The renunciation by the socialist proletariat, in time of peace as in time of war, of the class struggle and of international solidarity, is equivalent to suicide.
+2. The activity of the proletariat of all countries as a class, in peace time as in war time, must be geared to the fight against imperialism and war as its supreme goal. Parliamentary and trade union action, like every activity of the workers’ movement, must be subordinated to this aim, so that the proletariat in each country is opposed in the sharpest fashion to its national bourgeoisie, so that the political and spiritual opposition between the two becomes at each moment the main issue, and international solidarity between the workers of all countries is underlined and practised.
+3. The centre of gravity of the organization of the proletariat as a class is the International. The International decides in time of peace the tactics to be adopted by the national Sections on the questions of militarism, colonial policy, commercial policy, the celebration of May Day and, finally, the collective tactic to be followed in the event of war.
+4. The obligation to carry out the decisions of the International takes precedence over all else. National Sections which do not conform with this place themselves outside the International.
+5. The setting in motion of the massed ranks of the proletariat of all countries is alone decisive in the course of struggles against imperialism and against war.
+Thus the principal tactic of the national Sections aims to render the masses capable of political action and resolute initiative; to ensure the international cohesion of the masses in action; to build the political and trade union organizations in such a way that, through their mediation, prompt and effective collaboration of all the Sections is at all times guaranteed, and so that the will of the International materialises in action by the majority of the working-class masses all over the world.
+6. The immediate mission of socialism is the spiritual liberation of the proletariat from the tutelage of the bourgeoisie, which expresses itself through the influence of nationalist ideology. The national Sections must agitate in the parliaments and the press, denouncing the empty wordiness of nationalism as an instrument of bourgeois domination. The sole defense of all real national independence is at present the revolutionary class struggle against imperialism. The workers’ fatherland, to the defense of which all else must be subordinated, is the socialist International.
+Footnote
+1.
+On January 1, 1916, they formed the Spartacus League.
+Rosa Luxemburg Internet Archive
+Last updated on: 30 January 2016

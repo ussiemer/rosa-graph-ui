@@ -1,0 +1,14 @@
+.metadata
+.DS_Store
+*.log
+__pycache__
+.mypy_cache
+.venv
+.vscode
+venv/*
+log/
+*.env
+kate-swp
+.index.html.kate-swp
+.app.py.kate-swp
+static/cache/*

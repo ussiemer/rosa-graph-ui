@@ -1,0 +1,1117 @@
+{% extends "index.html" %}
+{% block head %}
+    {{ super() }}
+    <meta name="keywords" content="force-graph, graph, data">
+    <meta property="og:description" content="{{ app_config['APP_DESCRIPTION#'] }}">
+    <style>
+        #graph-container {
+            width: 100%;
+            height: 70vh;
+            overflow: hidden;
+        }
+        .fullscreen{
+            position: absolute !important;
+            height: 98vh !important;
+            z-index: -1;
+        }
+        .menu-fullscreen{
+            position: absolute !important;
+            height: 98vh !important;
+            top: 2.8rem !important;
+        }
+        .display-none{
+            display: none !important;
+        }
+        .graph-loading {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: white;
+            font-size: 1.5em;
+            z-index: 999;
+            display: block;
+        }
+        #graph-container3d{
+            position: relative;
+            top: 0;
+            display: none;
+        }
+        #graph-container3d .scene-container canvas {
+            position: absolute;
+            z-index:10001;
+        }
+        /* Styles for the fixed info panel */
+        #info-panel {
+            position: relative;
+            /*width: 342px;*/
+            /*height: 62.3vh;*/
+            /*box-shadow: -4.2px 0px var(--accent-color);*/
+            padding: 15px;
+            box-sizing: border-box;
+            display: none;
+            z-index: 10001;
+            overflow-y: auto;
+            min-width: 320px;
+            /*background: var(--primary)*/
+        }
+        #info-panel .node-content {
+            margin-bottom: 10px;
+            line-height: 1.5;
+            background-color: var(--transparent);
+        }
+        #info-panel h2{
+            color: var(--secondary)
+        }
+        .node-content, .node-content pre{
+            color: var(--secondary);
+            background: var(--transparent);
+        }
+
+        input[type="range"] {
+            appearance: none;
+            background: var(--codeberg-level-0);
+            outline: none;
+            transition: background .2s;
+        }
+
+        input[type="range"].dark-theme {
+            background: var(--accent-color-dark);
+        }
+
+        /* Mouse-over effects */
+        input[type="range"]:hover {
+            opacity: 1; /* Fully opaque on hover */
+        }
+
+        /* Styling the slider thumb */
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none; /* Override default look */
+            appearance: none;
+            width: 0.7rem;
+            height: 20px;
+            cursor: pointer;
+            background: var(--primary);
+        }
+
+        input[type="range"]::-moz-range-thumb {
+            width: 0.7rem;
+            height: 20px;
+            background: var(--primary);
+            cursor: pointer;
+        }
+
+        #sliderValue {
+            font-size: 0.7rem;
+            display: inline-flex;
+        }
+
+        /* Settings panel */
+        #settingsPanel {
+            text-align: left;
+            overflow-y: scroll;
+            overflow-x: hidden;
+            /* do not ashow scrollbar */
+            scrollbar-width: none;
+            padding: 0.42rem;
+            display: none;
+            max-height: fit-content;
+            background: var(--transparent);
+        }
+
+        #settingsPanel h2 {
+            margin: 0;
+            padding: 0;
+            font-size: 0.7rem;
+        }
+
+        #settingsPanel button {
+            font-size: 0.7rem;
+        }
+
+        #settingsPanel input {
+            margin-right: 4.2rem;
+            width:98%;
+            height: 0.777rem;
+        }
+
+        #settingsPanel label {
+            font-size: 0.42rem;
+            margin: 0;
+            padding: 0;
+        }
+
+        #settingsPanel button {
+            cursor: pointer;
+            background-color: var(--transparent);
+            color: var(--secondary);
+            padding: 0.42rem 0.77rem;
+            transition: background-color var(--transition), transform var(--transition), color var(--transition);
+            font-size: xx-small;
+            outline: none;
+            max-width: fit-content;
+            width: inherit;
+        }
+
+        #settingsPanel button:hover {
+            background-color: var(--transparent);
+            color: var(--secondary);
+            /*box-shadow: var(--box-shadow);*/
+        }
+
+        #settingsToggleBtn {
+            font-size: 1.4rem;
+            cursor: pointer;
+            background: none;
+            color: var(--tertiary);
+            width: 100%;
+            text-align: left;
+            display: block;
+            transition: background-color 0.3s var(--accent-color);
+        }
+
+        #settingsToggleBtn:hover{
+            background: var(--transparent);
+            color: var(--accent-color);
+        }
+
+        #graphSearchInput {
+            width: 96.5%;
+            outline: none;
+        }
+
+        #graphSearchFilterContainer{
+
+        }
+
+        .graphTools{
+            background: var(--transparent);
+            width: 100vw;
+        }
+
+        #loading{
+            position:relative;
+            z-index:10001;
+            background: var(--primary);
+        }
+
+        .showEmoji{
+            display: block;
+        }
+
+        .showNodeName{
+            display: none;
+        }
+
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/force-graph"></script>
+{% endblock %}
+{% block content %}
+    <div id="graph-container">
+        Loading graph data...
+    </div>
+    <hr id="graphhr">
+    <div class="graphTools">
+        <div class="collapsible-section">
+            <button id="settingsToggleBtn" aria-label="Graph Settings (G)" accessKey="G">⚙</button>
+            <div id="settingsPanel" class="collapsible-content">
+                <label for="pageSizeSilder">Page Size: </label>
+                <input type="range" id="pageSizeSilder" min="0.0" max="2.1" value="0.07" step="0.01" aria-label="Page Size">
+                <label for="catgorySizeSilder">Category Size: </label>
+                <input type="range" id="catgorySizeSilder" min="0.0" max="2.1" value="0.07" step="0.01" aria-label="Category Size">
+                <label for="tagSizeSilder">Tag Size: </label>
+                <input type="range" id="tagSizeSilder" min="0.0" max="2.1" value="0.07" step="0.01" aria-label="Tag Size">
+                <label for="authorSizeSilder">Author Size: </label>
+                <input type="range" id="authorSizeSilder" min="0.0" max="2.1" value="0.07" step="0.01" aria-label="Author Size">
+                <label for="keywordSizeSilder">Keyword Size: </label>
+                <input type="range" id="keywordSizeSilder" min="0.0" max="420" value="2.1" step="0.01" aria-label="Keyword Size">
+                <label for="linkWidthSlider">Link width: </label>
+                <input type="range" id="linkWidthSlider" min="0" max="2.1" value="0.07" step="0.01" aria-label="Link Width">
+                <label for="locationSlider">Location size: </label>
+                <input type="range" id="locationSlider" min="0" max="2.1" value="0.42" step="0.01" aria-label="Location Size">
+                <label for="personSlider">Person size: </label>
+                <input type="range" id="personSlider" min="0" max="2.1" value="0.42" step="0.01" aria-label="Person Size">
+                <label for="customMetaSlider">Custom meta size: </label>
+                <input type="range" id="customMetaSlider" min="0" max="2.1" value="0.42" step="0.01" aria-label="Custom meta Size">
+                <label for="chargeStrengthSlider">Repulsion Strength:</label><input type="range" id="chargeStrengthSlider" min="-1000" max="0" value="-420" step="10">
+                <label for="linkStrengthSlider">Link Strength:</label><input type="range" id="linkStrengthSlider" min="0" max="1" value="0.5" step="0.01">
+                <label for="velocityDecaySlider">Velocity Decay:</label><input type="range" id="velocityDecaySlider" min="-2" max="2" value="0.98" step="0.001">
+                <label for="textFontSizeSlider">Text Size: </label>
+                <input type="range" id="textFontSizeSlider" min="0.0" max="2.1" value="0.35" step="0.01" aria-label="Text Size">
+                <button onclick="filterNodes('page+author');">Authors</button>
+                <button onclick="filterNodes('page+person');">Persons</button>
+                <button onclick="filterNodes('page+location');">Locations</button>
+                <button onclick="filterNodes('page+organization');">Organizations</button>
+                <button onclick="filterNodes('page+norp');">Nationalities or religious or political groups</button>
+                <button onclick="filterNodes('page+custom_meta');">Custom Meta</button>
+                <button onclick="filterNodes('page');">Pages</button>
+                <button onclick="filterNodes('page+category');">Categories</button>
+                <button onclick="filterNodes('page+tag');">Tags</button>
+                <button onclick="filterNodes('page+keyword');">Keywords</button>
+                <button onclick="filterNodes('all');">All</button>
+                {# Graph search filtering #}
+                <section id="graphSearchFilterContainer" aria-label="Search graph nodes" class="mb-3">
+                    <label for="graphSearchInput">Search Graph</label>
+                    <input type="text" id="graphSearchInput" class="form-control" placeholder="Search nodes (e.g., post title, tag, category)">
+                </section>
+                {# Fulltextsearch #}
+                <div class="search-container" role="search">
+                    <label for="searchInput" class="sr-only">Search all text</label>
+                    <input type="text" id="searchInput" placeholder="Search all text" aria-controls="searchResults" aria-autocomplete="list" accessKey="S">
+                    <div id="searchResults" role="listbox"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script type="module">
+        // --- 1. Imports ---
+        import elementResizeDetectorMaker from 'https://esm.sh/element-resize-detector';
+        import { forceCollide, forceManyBody, forceLink, forceX, forceY, forceCenter } from 'https://esm.sh/d3-force';
+        import { CSS2DRenderer, CSS2DObject } from 'https://esm.sh/three/examples/jsm/renderers/CSS2DRenderer.js';
+
+        // --- 2. DOM Element References (Constants) ---
+        const graphContainer = document.getElementById('graph-container');
+        const loadingDiv = document.querySelector('.graph-loading');
+        const infoPanel = document.getElementById('info-panel');
+        const fullscreenToggleBtn = document.getElementById('fullscreenToggleBtn');
+        const settingsPanel = document.getElementById('settingsPanel');
+        const settingsToggleBtn = document.getElementById('settingsToggleBtn');
+        const graphSearchInput = document.getElementById('graphSearchInput');
+        const header = document.querySelector('header');
+        const footer = document.querySelector('footer');
+        const breadcrumbs = document.getElementById('breadcrumbs-container');
+        const graphhr = document.getElementById('graphhr');
+        const base_url = window.location.host;
+
+        // --- 3. Configuration Constants ---
+        // Graph interaction
+        const ZOOM_DEFAULTS = { initial: 1.05, duration: 140, step: 0.77, animation: 210 };
+        const PAN_DEFAULTS = { step: 49, animation: 140 };
+        const NODE_SIZE_BASE = 10.5;
+        const NODE_PADDING_FACTOR = 0.07;
+        const NODE_RADIUS_FACTOR = 0.15;
+        const PAGE_META = '{{ page_metadata }}';
+
+        // Node Types and their Emojis
+        const EMOJI_MAP = {
+            'page': '🗎',
+            'category': '🗂️',
+            'tag': '🏷️',
+            'keyword': '🔑',
+            'author': '✍️',
+            'location': '📍',
+            'person': '👤',
+            'organization': '會',
+            'norp': '👥',
+            'custom_meta': '🛈',
+            'default': '🌐'
+        };
+
+        // Properties to exclude from info panel (internal or already displayed)
+        const INFO_PANEL_EXCLUDE_PROPS = [
+            'id', 'name', 'type', 'author', 'path', 'numConnections',
+            'x', 'y', 'vx', 'vy', 'fx', 'fy', 'color',
+            '__bckgDimensions', '__radius', '__indexColor', 'content', 'index', 'size'
+        ];
+
+        // --- 4. Global Variables (State Management) ---
+        let GraphInstance;
+        let originalGraphData; // Will hold the full, unfiltered graph data (nodes and links)
+        let pageSize = 0.7;
+        let categorySize = 0.07;
+        let tagSize = 0.07;
+        let authorSize = 0.07;
+        let keywordSize = 2.1;
+        let personSize = 2.1;
+        let locationSize = 2.1;
+        let organizationSize = 2.1;
+        let norpSize = 2.1;
+        let customMetaSize = 2.1;
+        let textFontSizeMultiplier = 0.35;
+        let linkDistanceMultiplier = 0.42;
+        let catgoryLinkDistanceMultiplier = 0.21;
+        let linkWidth = 0.07;
+        let currentFilterType = 'all'; // Keep track of the current type filter
+        let chargeStrength = -420;
+        let linkStrength = 0.5;
+        let chargeDistanceMin = 1;
+        let chargeDistanceMax = 2100;
+        let velocityDecay = 0.098;
+        let alphaDecay = 0.98;
+        let cooldownTime = 600000;
+        let geoData = [];
+        let graphData = { nodes: [], links: [] };
+
+        // Initialize the map
+        var map = L.map('map', {
+            zoomControl: false
+        }).setView([52.5200, 13.4050], 5); // Berlin coordinates: [latitude, longitude], Zoom level: 5 (Europe)
+
+        // Add custom zoom controls to the bottom right
+        L.control.zoom({ position: 'bottomright' }).addTo(map);
+
+        // Define Base Layers
+        // 1. OpenStreetMap Standard Layer
+        var osmStandard = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 19,
+            attribution: '&copy; <a href="http://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+        });
+
+        // 2. OpenStreetMap Topography Layer (OpenTopoMap is a popular choice)
+        // This service provides topographic maps from OpenStreetMap data
+        var openTopoMap = L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', {
+            maxZoom: 17, // OpenTopoMap often has a lower max zoom
+            attribution: 'Map data: &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, <a href="http://viewfinderpanoramas.org">SRTM</a> | Map style: &copy; <a href="https://opentopomap.org">OpenTopoMap</a> (<a href="https://creativecommons.org/licenses/by-sa/3.0/">CC-BY-SA</a>)'
+        });
+
+        // 3. CyclOSM (Free Bicycle Map)
+        // This is a free and open-source bicycle map layer.
+        var cyclOSM = L.tileLayer('https://{s}.tile-cyclosm.openstreetmap.fr/cyclosm/{z}/{x}/{y}.png', {
+            maxZoom: 20, // CyclOSM usually supports higher zooms
+            attribution: '<a href="https://github.com/cyclosm/cyclosm-cartocss-style/releases" title="CyclOSM - OpenStreetMap Cycle Map">CyclOSM</a> | &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+        });
+
+        // Esri Sat
+        var esriWorldImagery = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+            attribution: 'Tiles &copy; Esri &mdash; Source: Esri, i-cubed, USDA, USGS, AEX, GeoEye, Getmapping, Aerogrid, IGN, IGP, UPR-EGP, and the GIS User Community'
+        });
+
+        // Add the default base layer to the map (e.g., standard OSM)
+        osmStandard.addTo(map);
+
+        // Create a base maps object for the layer control
+        var baseLayers = {
+            "OpenStreetMap": osmStandard,
+            "Topography": openTopoMap,
+            "Bicycle Map (CyclOSM)": cyclOSM,
+            "Esri Sat": esriWorldImagery
+        };
+
+        // Add the layer control to the map
+        // This will automatically create the menu for switching between base layers
+        L.control.layers(baseLayers).addTo(map);
+
+        // Get locations from the jinja2 var
+        var locations = {{ locations | tojson }};
+
+        // Iterate over locations add as marker and event listener
+        locations.forEach(function(node) {
+            if (node.lat && node.lon) {
+                var marker = L.marker([node.lat, node.lon]).addTo(map);
+                marker.on('click', function(e) {
+                    updateInfoPanel(node)
+                });
+            }
+        });
+
+        // --- 5. Helper Functions ---
+        /**
+         * Calculates the number of connections for each node.
+         * @param {Array} nodes - Array of nodes.
+         * @param {Array} links - Array of links.
+         */
+        function calculateNodeConnections(nodes, links) {
+            nodes.forEach(node => {
+                node.numConnections = links.filter(
+                    link => link.source === node.id || link.target === node.id
+                ).length;
+            });
+        }
+
+        function delay(ms) {
+            return new Promise(resolve => setTimeout(resolve, ms));
+        }
+
+        /**
+         * Determines the node size based on connections and global scale.
+         * @param {Object} node - The current node object.
+         * @param {number} globalScale - The current zoom level of the graph.
+         * @returns {number} The calculated node size.
+         */
+        function calculateNodeDisplaySize(node, globalScale) {
+            let size = NODE_SIZE_BASE;
+            if (node.numConnections) {
+                size = NODE_SIZE_BASE * (node.numConnections * 0.035);
+            }
+            return Math.max(size, NODE_SIZE_BASE);
+        }
+
+        /**
+         * Draws a node on the canvas, including background and text.
+         * @param {Object} node - The node object.
+         * @param {CanvasRenderingContext2D} ctx - The canvas rendering context.
+         * @param {number} globalScale - The current zoom level.
+         */
+        function drawNodeCanvasObject(node, ctx, globalScale) {
+            const emoji = EMOJI_MAP[node.type] || EMOJI_MAP['default'];
+            const labelText = `${EMOJI_MAP[node.type] || ''}`;
+
+            let baseNodeSize = calculateNodeDisplaySize(node, globalScale);
+
+            if(node.type === 'page')
+            {
+                baseNodeSize = baseNodeSize * pageSize;
+            }
+
+            if(node.type === 'category')
+            {
+                baseNodeSize = baseNodeSize * categorySize;
+            }
+
+            if(node.type === 'tag')
+            {
+                baseNodeSize = baseNodeSize * tagSize;
+            }
+
+            if(node.type === 'author')
+            {
+                baseNodeSize = baseNodeSize * authorSize;
+            }
+
+            if(node.type === 'keyword')
+            {
+                baseNodeSize = baseNodeSize * keywordSize;
+            }
+
+            if(node.type === 'person')
+            {
+                baseNodeSize = baseNodeSize * personSize;
+            }
+
+            if(node.type === 'location')
+            {
+                baseNodeSize = baseNodeSize * locationSize;
+            }
+
+            if(node.type === 'organization')
+            {
+                baseNodeSize = baseNodeSize * organizationSize;
+            }
+
+            if(node.type === 'norp')
+            {
+                baseNodeSize = baseNodeSize * norpSize;
+            }
+
+            if(node.type === 'custom_meta')
+            {
+                // ToDo: Give option for custom meta icons based on custom meta name
+                baseNodeSize = baseNodeSize * customMetaSize;
+                // console.log(node, baseNodeSize)
+            }
+
+            let fontSize = baseNodeSize / globalScale;
+            fontSize = fontSize * textFontSizeMultiplier;
+
+            ctx.font = `${fontSize}px Sans-Serif`;
+
+            const textWidth = ctx.measureText(labelText).width;
+            const padding = fontSize * NODE_PADDING_FACTOR;
+            const bckgDimensions = [textWidth + padding, fontSize + padding];
+            const radius = baseNodeSize * NODE_RADIUS_FACTOR / globalScale;
+
+            // Draw background rectangle (with rounded corners)
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.77)';
+            ctx.beginPath();
+            ctx.roundRect(node.x - bckgDimensions[0] / 2, node.y - bckgDimensions[1] / 2, bckgDimensions[0], bckgDimensions[1], radius);
+            ctx.fill();
+
+            // Draw the text (emoji + name)
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillStyle = node.color;
+            ctx.fillText(labelText, node.x, node.y);
+
+            // Store dimensions for hit detection (nodePointerAreaPaint)
+            node.__bckgDimensions = bckgDimensions;
+            node.__radius = radius;
+        }
+
+        /**
+         * Defines the hit area for nodes.
+         * @param {Object} node - The node object.
+         * @param {string} color - The color to paint the hit area.
+         * @param {CanvasRenderingContext2D} ctx - The canvas rendering context.
+         */
+        function paintNodePointerArea(node, color, ctx) {
+            const size = node.__bckgDimensions;
+            const radius = node.__radius;
+            if (size && radius !== undefined) {
+                ctx.fillStyle = color;
+                ctx.beginPath();
+                ctx.roundRect(node.x - size[0] / 2, node.y - size[1] / 2, size[0], size[1], radius);
+                ctx.fill();
+            }
+        }
+
+        /**
+         * Updates and displays the info panel for a clicked node.
+         * @param {Object} node - The clicked node object.
+         */
+        function updateInfoPanel(node) {
+            if (!node) {
+                infoPanel.style.display = 'none';
+                return;
+            }
+
+            infoPanel.style.display = 'block';
+            const emoji = EMOJI_MAP[node.type] || EMOJI_MAP['default'];
+
+            const nodePath = (node.type === 'post' || node.type === 'page') && node.path
+                ? `🔗: <a href="${node.path}" target="_self" rel="noopener noreferrer">${node.name}</a>`
+                : '';
+
+            let additionalPropertiesHtml = '';
+            for (const key in node) {
+                if (node.hasOwnProperty(key) && !INFO_PANEL_EXCLUDE_PROPS.includes(key)) {
+                    let value = node[key];
+                    if (typeof value === 'object' && value !== null) {
+                        value = `<pre>${JSON.stringify(value, null, 2)}</pre>`;
+                    }
+                    additionalPropertiesHtml += `<p><strong>${key}:</strong> ${value}</p>`;
+                }
+            }
+
+            // Generate the HTML content for the panel
+            const contentHtml = `
+                <button id="close-info-panel" style="
+                    position: absolute;
+                    top: 10px;
+                    right: 10px;
+                    background: none;
+                    border: none;
+                    color: var(--secondary, #333);
+                    font-size: 1.5em;
+                    cursor: pointer;
+                    padding: 0;
+                    line-height: 1;
+                    z-index: 1001;
+                ">
+                    &times;
+                </button>
+                <h2>${emoji} ${node.name}</h2>
+                <a href="${node.path}" aria-label="${node.path}">${node.path}</a>
+                ${node.author ? `<p>Author: ${node.author}</p>` : ''}
+                <p>Connections: ${node.numConnections}</p>
+                <div class="node-content">
+                    <p>Loading Wikipedia content...</p>
+                </div>
+                <div class="wikipedia-attribution" style="font-size: 0.8em; margin-top: 15px;      color: #666;">
+                </div>
+                <!--<pre>${JSON.stringify(node.type)}</pre>-->
+                `;
+
+            infoPanel.innerHTML = contentHtml;
+            infoPanel.scrollTop = 0;
+            window.scrollTo({
+                top: 0,
+                behavior: 'smooth',
+
+            });
+
+            const closeButton = document.getElementById('close-info-panel');
+            if (closeButton) {
+                closeButton.onclick = () => infoPanel.style.display = 'none';
+            }
+
+            const nodeContentDiv = infoPanel.querySelector('.node-content');
+            const attributionDiv = infoPanel.querySelector('.wikipedia-attribution');
+
+            fetchWikipediaNodeContent(node.name)
+                .then(wikiArticle => {
+                    if (wikiArticle.error) {
+                        nodeContentDiv.innerHTML = `<p>${wikiArticle.extract}</p>`;
+                        attributionDiv.innerHTML = ''; // Clear attribution if not found
+                    } else {
+                        let wikipediaHeader = `<h3>Wikipedia Extract: ${wikiArticle.title}`;
+                        if (wikiArticle.language) {
+                            wikipediaHeader += ` (${wikiArticle.language.toUpperCase()})`;
+                        }
+                        wikipediaHeader += `</h3>`;
+                        nodeContentDiv.innerHTML = `${wikipediaHeader}<p>${wikiArticle.extract}</p>`;
+                        attributionDiv.innerHTML = wikiArticle.attribution;
+                    }
+                })
+                .catch(err => {
+                    nodeContentDiv.innerHTML = `<p style="color: red;">An unexpected error occurred: ${err.message}</p>`;
+                    attributionDiv.innerHTML = '';
+                });
+        }
+
+        /**
+         * Handles keyboard events for graph navigation (zoom and pan).
+         * @param {KeyboardEvent} event - The keyboard event object.
+         */
+        function handleKeyDown(event) {
+            const activeElement = document.activeElement;
+            const isGraphFocused = graphContainer.contains(activeElement);
+            const isBodyFocused = activeElement === document.body;
+
+            if (!GraphInstance || (!isGraphFocused && !isBodyFocused)) {
+                return; // Exit if graph not ready or focus is elsewhere
+            }
+
+            const { x: currentX, y: currentY } = GraphInstance.centerAt();
+            const currentZoom = GraphInstance.zoom();
+
+            let preventDefault = false;
+
+            switch (event.key) {
+                case '-':
+                    GraphInstance.zoom(currentZoom * ZOOM_DEFAULTS.step, ZOOM_DEFAULTS.animation);
+                    preventDefault = true;
+                    break;
+                case '+':
+                    GraphInstance.zoom(currentZoom / ZOOM_DEFAULTS.step, ZOOM_DEFAULTS.animation);
+                    preventDefault = true;
+                    break;
+                case 'ArrowUp':
+                    GraphInstance.centerAt(currentX, currentY - PAN_DEFAULTS.step / currentZoom, PAN_DEFAULTS.animation);
+                    preventDefault = true;
+                    break;
+                case 'ArrowDown':
+                    GraphInstance.centerAt(currentX, currentY + PAN_DEFAULTS.step / currentZoom, PAN_DEFAULTS.animation);
+                    preventDefault = true;
+                    break;
+                case 'ArrowLeft':
+                    GraphInstance.centerAt(currentX - PAN_DEFAULTS.step / currentZoom, currentY, PAN_DEFAULTS.animation);
+                    preventDefault = true;
+                    break;
+                case 'ArrowRight':
+                    GraphInstance.centerAt(currentX + PAN_DEFAULTS.step / currentZoom, currentY, PAN_DEFAULTS.animation);
+                    preventDefault = true;
+                    break;
+            }
+
+            if (preventDefault) {
+                event.preventDefault();
+            }
+        }
+
+        /**
+         * Toggles the full screen mode of the graph container.
+         */
+        function toggleFullScreen() {
+            if(graphContainer){
+                graphContainer.classList.toggle('fullscreen');
+            }
+            header.classList.toggle('display-none');
+            footer.classList.toggle('display-none');
+            breadcrumbs.classList.toggle('display-none');
+            graphhr.classList.toggle('display-none');
+            infoPanel.classList.toggle('menu-fullscreen');
+            const isFullscreen = graphContainer.classList.contains('fullscreen');
+
+            if (GraphInstance) {
+                // do something
+            }
+        }
+
+        /**
+         * Toggles the visibility of the settings panel.
+         */
+        function toggleSettingsPanel() {
+            if (settingsPanel.style.display === 'block') {
+                settingsPanel.style.display = 'none';
+                settingsToggleBtn.textContent = '⚙';
+            } else {
+                settingsPanel.style.display = 'block';
+                settingsToggleBtn.textContent = '⚙';
+            }
+        }
+
+        /**
+         * Fetches the plain text extract of a Wikipedia article by its title,
+         * trying English first, then German, and falling back to a "not found" message.
+         * It also includes attribution information for the found content.
+         *
+         * @param {string} articleTitle - The title of the Wikipedia article to fetch.
+         * @returns {Promise<object>} A promise that resolves to an object containing:
+         * - {string} title: The title of the article.
+         * - {string} extract: The plain text extract of the article.
+         * - {string} [language]: The language code (e.g., 'en', 'de') if found.
+         * - {string} [attribution]: The attribution string for the content, if found.
+         * - {string} [error]: An error message if content couldn't be fetched.
+         *
+         * Returns { title: string, extract: string, language: string, attribution: string }
+         * or { title: 'Not Found/Error', extract: string }.
+         */
+        async function fetchWikipediaNodeContent(articleTitle) {
+            if (!articleTitle) {
+                console.warn("No article title provided to fetchWikipediaNodeContent.");
+                return {
+                    title: "Error",
+                    extract: "No article title provided.",
+                    error: "No article title provided."
+                };
+            }
+
+            const preferredLanguages = ['en', 'de', 'ru', 'pl', 'uk'];
+
+            for (const languageCode of preferredLanguages) {
+                // Construct the Wikipedia article URL for attribution
+                // Replace spaces with underscores for the Wikipedia URL path
+                const wikipediaArticleUrl = `https://${languageCode}.wikipedia.org/wiki/${encodeURIComponent(articleTitle.replace(/ /g, '_'))}`;
+
+                const apiUrl = `https://${languageCode}.wikipedia.org/w/api.php?action=query&format=json&origin=*&titles=${encodeURIComponent(articleTitle)}&prop=extracts&explaintext&exintro&redirects=1`;
+
+                try {
+                    const response = await fetch(apiUrl);
+
+                    if (!response.ok) {
+                        const errorData = await response.json().catch(() => null);
+                        let errorMessage = `HTTP error! status: ${response.status}`;
+                        if (errorData && errorData.error && errorData.error.info) {
+                            errorMessage = `Wikipedia API Error (${languageCode.toUpperCase()}): ${errorData.error.info}`;
+                        }
+                        console.warn(`Attempt failed for "${articleTitle}" in ${languageCode.toUpperCase()}: ${errorMessage}`);
+                        continue; // Try the next language
+                    }
+
+                    const data = await response.json();
+                    const pages = data.query.pages;
+                    const pageId = Object.keys(pages)[0];
+
+                    if (pageId !== '-1') {
+                        const articleData = pages[pageId];
+                        const title = articleData.title;
+                        const extract = articleData.extract || `No extract available for "${title}" in ${languageCode.toUpperCase()}.`;
+
+                        // Generate the attribution string
+                        const attribution = `Content from "<a href="${wikipediaArticleUrl}" target="_blank" rel="noopener noreferrer">${title}</a>" on Wikipedia, licensed under <a href="http://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a>.`;
+
+                        return {
+                            title: title,
+                            extract: extract,
+                            language: languageCode,
+                            attribution: attribution
+                        };
+                    }
+
+                    console.log(`Article "${articleTitle}" not found in ${languageCode.toUpperCase()}, trying next language...`);
+
+                } catch (error) {
+                    console.error(`Network or unexpected error for "${articleTitle}" in ${languageCode.toUpperCase()}:`, error);
+                    continue;
+                }
+            }
+
+            return {
+                title: 'Not Found',
+                extract: `Article "${articleTitle}" could not be found on Wikipedia in English or German.`,
+                error: "Article not found"
+            };
+        }
+
+        // Function to filter nodes based on type (used by the buttons)
+        window.filterNodes = function(filterType) {
+            const visibleNodes = new Set();
+            let dataToDisplay = { nodes: [], links: [] };
+
+            currentFilterType = filterType; // Update the global filter type
+
+            if (filterType === 'all') {
+                dataToDisplay = originalGraphData;
+            } else {
+                const typesToShow = filterType.split('+');
+
+                // Add directly visible nodes based on filter type.
+                originalGraphData.nodes.forEach(node => {
+                    if (typesToShow.includes(node.type)) {
+                        visibleNodes.add(node.id);
+                    }
+                });
+
+                // Filter links to include only those whose source and target are both visible nodes
+                const filteredLinks = originalGraphData.links.filter(link => {
+                    let sourceId = (typeof link.source === 'object') ? link.source.id : link.source;
+                    let targetId = (typeof link.target === 'object') ? link.target.id : link.target;
+                    return visibleNodes.has(sourceId) && visibleNodes.has(targetId);
+                });
+
+                // Prepare the filtered data for nodes and links.
+                dataToDisplay = {
+                    nodes: originalGraphData.nodes.filter(node => visibleNodes.has(node.id)),
+                    links: filteredLinks
+                };
+            }
+
+            // Apply any active search term on top of the type filter
+            applySearchFilter(dataToDisplay, graphSearchInput.value.toLowerCase());
+        };
+
+        // Apply the searchfilter
+        function applySearchFilter(graphData, searchTerm) {
+            let filteredNodes = graphData.nodes;
+            let filteredLinks = graphData.links;
+
+            if (searchTerm) {
+                const tempVisibleNodes = new Set();
+                filteredNodes = graphData.nodes.filter(node => {
+                    // Adjust this filtering logic based on your actual node data
+                    const nameMatch = node.name && node.name.toLowerCase().includes(searchTerm);
+                    const typeMatch = node.type && node.type.toLowerCase().includes(searchTerm);
+                    const tagsMatch = Array.isArray(node.tags) && node.tags.some(tag => tag.toLowerCase().includes(searchTerm));
+                    const categoriesMatch = Array.isArray(node.categories) && node.categories.some(cat => cat.toLowerCase().includes(searchTerm));
+                    const keywordsMatch = Array.isArray(node.keywords) && node.keywords.some(kw => kw.toLowerCase().includes(searchTerm));
+
+                    // Add more fields if your node objects have them (e.g., description, author)
+                    const descriptionMatch = node.description && node.description.toLowerCase().includes(searchTerm);
+                    const authorMatch = node.author && node.author.toLowerCase().includes(searchTerm);
+                    const languageMatch = node.language && node.language.toLowerCase().includes(searchTerm);
+                    const contentMatch = node.content && node.content.toLowerCase().includes(searchTerm);
+
+
+                    if (nameMatch || typeMatch || tagsMatch || categoriesMatch || keywordsMatch || descriptionMatch || authorMatch) {
+                        tempVisibleNodes.add(node.id);
+                        return true;
+                    }
+                    return false;
+                });
+
+                // Filter links to only include those between the currently visible (searched) nodes
+                filteredLinks = graphData.links.filter(link => {
+                    let sourceId = (typeof link.source === 'object') ? link.source.id : link.source;
+                    let targetId = (typeof link.target === 'object') ? link.target.id : link.target;
+                    return tempVisibleNodes.has(sourceId) && tempVisibleNodes.has(targetId);
+                });
+            }
+
+            // Update the graph with the final filtered data
+            GraphInstance.graphData({ nodes: filteredNodes, links: filteredLinks });
+            GraphInstance.d3ReheatSimulation();
+        }
+
+        async function initGraph(graphData){
+            // Init graph
+            GraphInstance = ForceGraph()(graphContainer)
+                .graphData(graphData)
+                .zoom(ZOOM_DEFAULTS.initial, ZOOM_DEFAULTS.duration)
+                .nodeLabel(node => {
+                    // Node Label content (HTML tooltip)
+                    return `<h2 style="color:var(--primary, #007bff);">${EMOJI_MAP[node.type] || ''} ${node.name}</h2>` +
+                           `<p>Connections: ${node.numConnections}</p>`;
+                })
+                .nodeCanvasObject(drawNodeCanvasObject)
+                .nodePointerAreaPaint(paintNodePointerArea)
+                .linkWidth(linkWidth)
+                .linkAutoColorBy('type')
+                .linkDirectionalParticles("value")
+                .linkDirectionalParticleSpeed(d => d.value * 0.001)
+                .d3AlphaDecay(alphaDecay) // Simulation cool down
+                .d3VelocityDecay(velocityDecay) // Simulates the medium resistance.
+                .cooldownTime(cooldownTime)
+                .onBackgroundClick(() => {
+                    updateInfoPanel(null); // Closes the info panel
+                    if (settingsPanel.style.display === 'block') {
+                        toggleSettingsPanel(); // Close the settings panel
+                    }
+                })
+                .onNodeClick(updateInfoPanel)
+                .onNodeHover(node => {
+                    if (node) {
+                        //console.log('Hovered Node:', node); // Keep for debugging
+                    }
+                    graphContainer.style.cursor = node ? 'pointer' : null;
+                });
+
+            GraphInstance.d3Force('charge', forceManyBody()
+                .strength(node => chargeStrength * Math.sqrt(node.numConnections || 1)) // Repulsion proportional to connections
+                .distanceMin(chargeDistanceMin)
+                .distanceMax(chargeDistanceMax)
+            );
+
+            GraphInstance.d3Force('link', forceLink()
+                .distance(link => link.type === 'post' ? catgoryLinkDistanceMultiplier : linkDistanceMultiplier)
+                .strength(linkStrength)
+            );
+
+            // Non overlapping nodes
+            GraphInstance.d3Force('collide', forceCollide(node => node.numConnections  || 5) // Use a function to get node-specific radius
+            );
+
+            return GraphInstance;
+        }
+
+        // --- 6. Event Listeners and Initial Setup ---
+        document.addEventListener('DOMContentLoaded', async () => {
+            try {
+                // Show loading indicator
+                if (loadingDiv) loadingDiv.style.display = 'block';
+
+                // Get cached graph or load from api
+                const graph_cache_file_path = '/static/cache/graph.json'
+                const cache = await fetch(graph_cache_file_path);
+                if (!cache.ok){
+                    const response = await fetch('/api/graph-data');
+                    if (!response.ok) {
+                        throw new Error(`HTTP error! status: ${response.status}`);
+                    }
+                    graphData = await response.json();
+                }
+                else{
+                    graphData = await cache.json();
+                }
+
+                // Pre-process nodes to calculate connection counts
+                calculateNodeConnections(graphData.nodes, graphData.links);
+                // Store the original graph data globally
+                originalGraphData = graphData;
+
+                // Init graph instances
+                window.GraphInstance = await initGraph(graphData);
+                //window.Graph = await init3DGraph(graphData);
+
+                // Hide loading indicator
+                if (loadingDiv) loadingDiv.style.display = 'none';
+
+                // Sliders
+                const pageSizeSilder = document.getElementById('pageSizeSilder');
+                const catgorySizeSilder = document.getElementById('catgorySizeSilder');
+                const tagSizeSilder = document.getElementById('tagSizeSilder');
+                const authorSizeSilder = document.getElementById('authorSizeSilder');
+                const keywordSizeSilder = document.getElementById('keywordSizeSilder');
+                const textSlider = document.getElementById('textFontSizeSlider');
+                const linkWidthSlider = document.getElementById('linkWidthSlider');
+                const chargeStrengthSlider = document.getElementById('chargeStrengthSlider');
+                const linkStrengthSlider = document.getElementById('linkStrengthSlider');
+                const velocityDecaySlider = document.getElementById('velocityDecaySlider');
+                const personSlider  = document.getElementById('personSlider');
+                const locationSlider = document.getElementById('locationSlider');
+                const customMetaSlider = document.getElementById('customMetaSlider');
+
+                customMetaSlider.addEventListener('input', function() {
+                    customMetaSize = parseFloat(this.value);
+                    GraphInstance.d3ReheatSimulation(1);
+                });
+
+                locationSlider.addEventListener('input', function() {
+                    locationSize = parseFloat(this.value);
+                    GraphInstance.d3ReheatSimulation(1);
+                });
+
+                personSlider.addEventListener('input', function() {
+                    personSize = parseFloat(this.value);
+                    GraphInstance.d3ReheatSimulation(1);
+                });
+
+                velocityDecaySlider.addEventListener('input', function() {
+                    velocityDecay = parseFloat(this.value);
+                    GraphInstance.d3ReheatSimulation(1);
+                });
+
+                linkStrengthSlider.addEventListener('input', function() {
+                    linkStrength = parseFloat(this.value);
+                    GraphInstance.d3ReheatSimulation(1);
+                });
+
+                tagSizeSilder.addEventListener('input', function() {
+                    tagSize = parseFloat(this.value);
+                    GraphInstance.d3ReheatSimulation(1);
+                });
+
+                catgorySizeSilder.addEventListener('input', function() {
+                    categorySize = parseFloat(this.value);
+                    GraphInstance.d3ReheatSimulation(1);
+                });
+
+                keywordSizeSilder.addEventListener('input', function() {
+                    keywordSize = parseFloat(this.value);
+                    GraphInstance.d3ReheatSimulation(1);
+                });
+
+                authorSizeSilder.addEventListener('input', function() {
+                    authorSize = parseFloat(this.value);
+                    GraphInstance.d3ReheatSimulation(1);
+                });
+
+                pageSizeSilder.addEventListener('input', function() {
+                    pageSize = parseFloat(this.value);
+                    GraphInstance.d3ReheatSimulation(1);
+                });
+
+                textSlider.addEventListener('input', function() {
+                    textFontSizeMultiplier = parseFloat(this.value);
+                    GraphInstance.d3ReheatSimulation(1);
+                });
+
+                linkWidthSlider.addEventListener('input', function() {
+                    linkWidth = parseFloat(this.value);
+                    GraphInstance.linkWidth(linkWidth);
+                    GraphInstance.d3ReheatSimulation(1);
+                });
+
+                chargeStrengthSlider.addEventListener('input', function() {
+                    chargeStrength = parseFloat(event.target.value);
+                    GraphInstance.d3Force('charge').strength(node => chargeStrength * Math.sqrt(node.numConnections || 1));
+                    GraphInstance.d3ReheatSimulation();
+                });
+
+                // Auto-resize graph when its container changes dimensions
+                elementResizeDetectorMaker().listenTo(
+                    graphContainer,
+                    el => GraphInstance.width(el.offsetWidth).height(el.offsetHeight)
+                );
+
+                // Add the settings toggle button listener
+                if (settingsToggleBtn) {
+                    settingsToggleBtn.addEventListener('click', toggleSettingsPanel);
+                }
+
+                // Add the fullscreen toggle button
+                if (fullscreenToggleBtn) {
+                    fullscreenToggleBtn.addEventListener('click', toggleFullScreen);
+                }
+
+                // Add keyboard event listener to the document
+                document.addEventListener('keydown', handleKeyDown);
+
+                // --- Search filtering integration ---
+                let searchTimeout;
+                if (graphSearchInput) {
+                    graphSearchInput.addEventListener('input', (event) => {
+                        clearTimeout(searchTimeout);
+                        const searchTerm = event.target.value.toLowerCase();
+                        searchTimeout = setTimeout(() => {
+                            let tempGraphData;
+                            if (currentFilterType === 'all') {
+                                tempGraphData = originalGraphData;
+                            } else {
+                                const typesToShow = currentFilterType.split('+');
+                                const visibleNodes = originalGraphData.nodes.filter(node => typesToShow.includes(node.type));
+                                const visibleNodeIds = new Set(visibleNodes.map(node => node.id));
+
+                                const filteredLinks = originalGraphData.links.filter(link => {
+                                    let sourceId = (typeof link.source === 'object') ? link.source.id : link.source;
+                                    let targetId = (typeof link.target === 'object') ? link.target.id : link.target;
+                                    return visibleNodeIds.has(sourceId) && visibleNodeIds.has(targetId);
+                                });
+                                tempGraphData = { nodes: visibleNodes, links: filteredLinks };
+                            }
+
+                            applySearchFilter(tempGraphData, searchTerm);
+
+                        }, 300); // 300ms debounce
+                    });
+                } else {
+                    console.error('Search input with ID "graphSearchInput" not found.');
+                }
+                // --- End Search filtering integration ---
+
+            } catch (error) {
+                console.error('Error initializing graph:', error);
+                if (loadingDiv) loadingDiv.textContent = 'Failed to load graph.';
+                if (graphContainer) graphContainer.innerHTML = '<p style="color: red;">Failed to load graph data. Please try again.</p>';
+            }
+        });
+
+        // Html escape
+        function escape(htmlStr) {
+            return htmlStr.replace(/&/g, "&amp;")
+                        .replace(/</g, "&lt;")
+                        .replace(/>/g, "&gt;")
+                        .replace(/"/g, "&quot;")
+                        .replace(/'/g, "&#039;");
+        }
+    </script>
+{% endblock %}

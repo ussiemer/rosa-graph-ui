@@ -1,0 +1,11 @@
+asyncio
+markdown
+quart
+python-dotenv
+python-frontmatter
+gunicorn
+hypercorn
+uvicorn
+regex
+textblob
+spacy
