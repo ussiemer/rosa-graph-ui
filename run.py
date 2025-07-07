@@ -386,7 +386,6 @@ def process_content_item(item, item_type):
         add_locations_as_nodes_and_links(locations, node_id, node_path)
         add_organizations_as_nodes_and_links(organizations, node_id, node_path)
         add_norps_as_nodes_and_links(norps, node_id, node_path)
-        logger.info('🐈‍⬛\\n')
 
         #persons_de, locations_de = analyze_text_for_entities(item_content, nlp_de)
         #persons, locations = analyze_text_for_entities(item_content, nlp)
