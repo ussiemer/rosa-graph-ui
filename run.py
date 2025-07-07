@@ -66,7 +66,7 @@ for key, value in os.environ.items():
 # Sitemap base URL
 BASE_URL = app.config.get('BASE_URL')
 
-# Known keys
+# Known keys that will be filtered out in the custom meta creation process
 known_post_keys = [
     'slug', 'title', 'author', 'date', 'datetime_obj',
     'categories', 'tags', 'path', 'type', 'lastmod', 'content','description', 'image', 'image_alt'
@@ -487,6 +487,14 @@ async def cache_locations(node_id, node_data, read_only=False):
         Function to cache locations
         - Save/Load location data to/from ./static/cache/locations folder
         - Returns cached node data or None if not found/error
+
+        Args:
+            - node_id
+            - node_data
+            - read_only
+
+        Returns:
+
     '''
     cache_filename = f"{node_id.replace('/', '_').replace(':', '_')}.json"
     cache_filepath = os.path.join(CACHE_DIR, cache_filename)
@@ -514,13 +522,18 @@ async def cache_locations(node_id, node_data, read_only=False):
             return None
 
 def process_location_node_sync(node_id):
-    """
+    '''
         Synchronous function to process a single location node: geocodes if necessary, and updates node.
         Assumes cache check has already been performed.
         If geocoding fails, the node's type is reverted to 'keyword' and lat/lon fields are removed.
         This function will be called by `asyncio.loop.run_in_executor`.
-        Returns True if an external geocoding API call was made, False otherwise.
-    """
+
+        Args:
+            - node_id
+
+        Returns: True if an external geocoding API call was made, False otherwise.
+
+    '''
     global nodes
 
     node_data = nodes.get(node_id)
@@ -675,7 +688,7 @@ async def get_locations_for_nodes():
     logger.info("Finished processing locations.")
 
 def get_non_default_metadata(post_metadata, known_keys):
-    """
+    '''
         Extracts metadata key-value pairs from post_metadata that are NOT
         in the provided list of known_keys.
 
@@ -687,7 +700,7 @@ def get_non_default_metadata(post_metadata, known_keys):
         Returns:
             dict: A new dictionary containing only the key-value pairs from
                 post_metadata whose keys are not found in known_keys.
-    """
+    '''
     non_default_meta = {}
     for key, value in post_metadata.items():
         if key not in known_keys:
@@ -860,13 +873,13 @@ def format_datetime(dt_object):
     return dt_object.isoformat(timespec='seconds').replace('+00:00', 'Z').replace('-00:00', 'Z')
 
 async def geolocation_background_service(interval_seconds: int = 3600):
-    """
-    Runs get_locations_for_nodes periodically in the background.
+    '''
+        Runs get_locations_for_nodes periodically in the background.
 
-    Args:
+        Args:
         interval_seconds (int): The interval in seconds between each check/run.
                                 Default is 3600 seconds (1 hour).
-    """
+    '''
     logger.info(f"Geolocation background service started. Will run every {interval_seconds} seconds.")
     while True:
         try:
@@ -1040,7 +1053,7 @@ async def get_texts():
 @app.route('/static/<path:filename>')
 async def static_files(filename):
     '''
-    Serving static files
+        Serving static files
     '''
     return await send_from_directory(os.path.join(app.root_path, 'static'), filename)
 
