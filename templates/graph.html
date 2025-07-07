@@ -896,7 +896,10 @@
                 .nodeCanvasObject(drawNodeCanvasObject)
                 .nodePointerAreaPaint(paintNodePointerArea)
                 .linkWidth(linkWidth)
-                .linkColor('#777') // ToDo: Set for type
+                .linkColor('type') // ToDo: Set for type
+                .linkAutoColorBy('type')
+                .linkLineDash(link => link.dashed && lineDash)
+                .linkDirectionalParticles(0.07)
                 .d3AlphaDecay(alphaDecay) // Simulation cool down
                 .d3VelocityDecay(velocityDecay) // Simulates the medium resistance.
                 .cooldownTime(cooldownTime)

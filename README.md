@@ -5,6 +5,11 @@ A 2D-force-graph visualizing interconnections in Rosa Luxemburg's works. It will
 
 ⚠️ Still in early alpha stage
 
+## Open Street Map
+App will try to geolocate all found locations.
+
+<img src="static/screenshot2.png" alt="2d-force-graph of Rosa Luxemburg's works, ui elements are shown" width="25%" style="float:left;padding-left:1.4rem;">
+
 ## Text content
 All Rosa texts are translations from [marxists.org](https://marxists.org/) - All rights reserved.
 
@@ -131,4 +136,7 @@ https://github.com/explosion/spaCy/blob/master/LICENSE
 
 * Textblob (Copyright Steven Loria and contributors)
 https://textblob.readthedocs.io/en/dev/license.html
+
+* Leaflet (The leaflet package as a whole is distributed under GPL-3 (GNU GENERAL PUBLIC LICENSE version 3).)
+https://github.com/rstudio/leaflet/blob/main/LICENSE.note
 

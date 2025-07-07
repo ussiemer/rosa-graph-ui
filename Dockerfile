@@ -10,6 +10,16 @@ COPY requirements.txt .
 # Install any needed packages specified in requirements.txt
 RUN pip install --no-cache-dir -r requirements.txt
 
+## Download spaCy models
+RUN python -m spacy download en_core_web_sm && \
+    python -m spacy download de_core_news_sm && \
+    python -m spacy download pl_core_news_sm && \
+    python -m spacy download ru_core_news_sm && \
+    python -m spacy download uk_core_news_sm
+
+### German NER
+RUN python -m spacy download de_core_news_lg
+
 # Copy the rest of your application code into the container
 # This copies app.py, pages/, posts/, static/, templates/, .env (if you use it)
 COPY . .
