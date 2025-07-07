@@ -1,7 +1,7 @@
 <img src="static/screenshot.png" alt="2d-force-graph of Rosa Luxemburg's works, ui elements are shown" width="25%" style="float:left;padding-left:1.4rem;">
 
 # rosa-graph-ui
-A 2D-force-graph visualizing interconnections in Rosa Luxemburg's works. It will recognize named entities (e.g. persons, locations, nationalities or religious or political groups) from any text source. Just drop files into the text folder.
+A 2D-force-graph visualizing interconnections in Rosa Luxemburg's works. It will recognize named entities (e.g. persons, locations, nationalities or religious or political groups and organizations) from any text source. Just drop files into the text folder.
 
 ⚠️ Still in early alpha stage
 
