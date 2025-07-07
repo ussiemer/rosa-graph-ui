@@ -282,6 +282,7 @@
         const breadcrumbs = document.getElementById('breadcrumbs-container');
         const graphhr = document.getElementById('graphhr');
         const base_url = window.location.host;
+        const mapContainer = document.getElementById('map');
 
         // --- 3. Configuration Constants ---
         // Graph interaction
@@ -705,6 +706,7 @@
             graphhr.classList.toggle('display-none');
             infoPanel.classList.toggle('menu-fullscreen');
             const isFullscreen = graphContainer.classList.contains('fullscreen');
+            mapContainer.classList.toggle('topMargin');
         }
 
         /**
