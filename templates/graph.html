@@ -384,7 +384,7 @@
         osmStandard.addTo(map);
 
         // Create a base maps object for the layer control
-        var baseLayers = {
+        let baseLayers = {
             "OpenStreetMap": osmStandard,
             "Topography": openTopoMap,
             "Bicycle Map (CyclOSM)": cyclOSM,
@@ -396,7 +396,7 @@
         L.control.layers(baseLayers).addTo(map);
 
         // Get locations from the jinja2 var
-        var locations = {{ locations | tojson }};
+        let locations = {{ locations | tojson }};
 
         // Iterate over locations add as marker and event listener
         locations.forEach(function(node) {

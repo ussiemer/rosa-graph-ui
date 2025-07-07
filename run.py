@@ -51,9 +51,6 @@ except OSError:
 # Init Quart
 app = Quart(__name__)
 
-# Event loop
-loop = asyncio.get_event_loop()
-
 # Quart configuration
 app.config['TEMPLATES_AUTO_RELOAD'] = True
 PAGES_FOLDER = 'text'
@@ -612,7 +609,7 @@ async def get_locations_for_nodes():
 
     for node_id, node_data in nodes.items():
         if node_data['type'] == 'location' and ('lat' not in node_data or 'lon' not in node_data or (node_data['lat'] == 0 and node_data['lon'] == 0)):
-            if not node_data['name'].startswith('http') or not not node_data['name'].startswith('t.me'):
+            if not node_data['name'].startswith('http') or not node_data['name'].startswith('t.me'):
                 locations_to_process_ids.append(node_id)
 
     if not locations_to_process_ids:
@@ -651,6 +648,7 @@ async def get_locations_for_nodes():
 
     # 3. Now, process only the uncached items with the required delay
     geocoding_tasks = []
+    loop = asyncio.get_running_loop()
 
     # To enforce delay between *initiating* each geocoding task
     last_task_initiation_time = time.time()
@@ -879,6 +877,29 @@ def save_graph_to_disk():
     except Exception as e:
         logger.info(f"Error saving graph data to {GRAPH_CACHE_PATH}: {e}")
 
+async def geolocation_background_service(interval_seconds: int = 3600):
+    """
+    Runs get_locations_for_nodes periodically in the background.
+
+    Args:
+        interval_seconds (int): The interval in seconds between each check/run.
+                                Default is 3600 seconds (1 hour).
+    """
+    logger.info(f"Geolocation background service started. Will run every {interval_seconds} seconds.")
+    while True:
+        try:
+            logger.info("Running background geolocation check...")
+            await get_locations_for_nodes()
+            logger.info("Background geolocation check completed.")
+        except asyncio.CancelledError:
+            logger.info("Geolocation background service cancelled.")
+            break # Exit loop if task is cancelled
+        except Exception as e:
+            logger.error(f"Error in geolocation background service: {e}", exc_info=True)
+
+        await asyncio.sleep(interval_seconds) # Wait for the next interval
+
+
 # - - - Routes
 @app.route('/')
 async def index():
@@ -1100,35 +1121,6 @@ async def get_graph_data():
 
     return jsonify({'nodes': graph_nodes, 'links': links})
 
-@app.route('/api/geolocation', methods=['GET'])
-async def geolocation():
-    '''
-        Geolocation route
-
-        Args/Params:
-            - node_id
-
-        Returns:
-            -
-
-        ToDo:
-            - process_location_node_sync
-            - nodes should request one item at time when in view (lazy loading) - yes in the graph
-            - write graph to cache
-            - tell frontend that there is new data (event loop / websocket)
-    '''
-
-    geolocations = await get_locations_for_nodes()
-
-    save_graph_to_disk()
-
-    node_id = request.args.get('node_id', type=str)
-
-    if not node_id:
-        return jsonify({'error': 'Node ID is required'}), 400
-
-    return jsonify(node_id), 200
-
 @app.before_serving
 async def startup():
     # Ensure folders exist
@@ -1167,8 +1159,12 @@ async def startup():
         except Exception as e:
             logger.error(f"An unexpected error occurred while loading graph.json: {e}")
 
-    # Get event loop
-    loop = asyncio.get_event_loop()
+    logger.info("Starting geolocation background service as an asyncio task.")
+    # Store the task in a global variable or app context for later cancellation if needed
+    # If using Quart, you might store it in app.background_tasks = []
+    # For this example, we'll use a global.
+    global geolocation_task
+    geolocation_task = asyncio.create_task(geolocation_background_service(interval_seconds=3600))
 
 if __name__ == '__main__':
     logging.basicConfig(filename='app.log', level=logging.INFO)

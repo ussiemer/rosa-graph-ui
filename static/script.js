@@ -7,6 +7,7 @@ class App {
             filteredPosts: [],
         };
         this.geocache = false;
+        this.locations = [];
         this.collapsibles = {};
         this.init();
     }
@@ -90,23 +91,10 @@ class App {
     }
 
     async toggleOSM() {
-        if(this.dom.osmmap.style.display === 'none'){
-            this.dom.osmmap.style.display = 'block'
-            // ToDo: Put var to browser storage
-            if(this.geocache == false ){
-                const geocache = await fetch('/api/geolocation?=node_id')
-            }
-            if (!geocache.ok){
-                throw new Error(`HTTP error! status: ${response.status}`);
-            }
-            else{
-                // geolocations
-                this.geocache = True;
-            }
-        }
-        else
-        {
-            this.dom.osmmap.style.display = 'none'
+        if (this.dom.osmmap.style.display === 'none') {
+            this.dom.osmmap.style.display = 'block';
+        } else {
+            this.dom.osmmap.style.display = 'none';
         }
     }
 

@@ -3,10 +3,10 @@ title: "Rosa Luxemburg: Reform or Revolution (Chap.1)"
 author: "Rosa Luxemburg"
 date: 1900-06-24 13:12
 type: page
-category:
+categories:
     - Revolution
     - Reform
-tag:
+tags:
     - Revolution
 translated:
 transcribed: "A. Lehrer"
