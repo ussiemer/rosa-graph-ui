@@ -1,4 +1,4 @@
-<img src="static/screenshot.png" alt="2d-force-graph of Rosa Luxemburg's works, ui elements are shown" width="25%" style="float:left;padding-left:1.4rem;">
+<img src="static/screenshot.png" alt="2d-force-graph of Rosa Luxemburg's works, ui elements are shown" width="42%" style="float:left;padding-left:1.4rem;">
 
 # rosa-graph-ui
 A 2D-force-graph visualizing interconnections in Rosa Luxemburg's works. It will recognize named entities (e.g. persons, locations, nationalities or religious or political groups and organizations) from any text source. Just drop files into the text folder.
@@ -8,7 +8,7 @@ A 2D-force-graph visualizing interconnections in Rosa Luxemburg's works. It will
 ## Open Street Map
 App will try to geolocate all found locations.
 
-<img src="static/screenshot2.png" alt="2d-force-graph of Rosa Luxemburg's works, ui elements are shown" width="25%" style="float:left;padding-left:1.4rem;">
+<img src="static/screenshot2.png" alt="2d-force-graph of Rosa Luxemburg's works, ui elements are shown" width="42%" style="float:left;padding-left:1.4rem;">
 
 ## Text content
 All Rosa texts are translations from [marxists.org](https://marxists.org/) - All rights reserved.
@@ -140,3 +140,5 @@ https://textblob.readthedocs.io/en/dev/license.html
 * Leaflet (The leaflet package as a whole is distributed under GPL-3 (GNU GENERAL PUBLIC LICENSE version 3).)
 https://github.com/rstudio/leaflet/blob/main/LICENSE.note
 
+* Open Street Map ( OpenStreetMap is open data, licensed under the Open Data Commons Open Database License (ODbL) by the OpenStreetMap Foundation (OSMF).
+https://www.openstreetmap.org/copyright
