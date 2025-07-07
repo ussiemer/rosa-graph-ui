@@ -859,24 +859,6 @@ def format_datetime(dt_object):
     # .replace('+00:00', 'Z') or .replace('-00:00', 'Z') normalizes for UTC
     return dt_object.isoformat(timespec='seconds').replace('+00:00', 'Z').replace('-00:00', 'Z')
 
-def save_graph_to_disk():
-    '''
-        Save the graph to disk
-    '''
-    try:
-        # Create the data dictionary to be saved
-        data_to_save = {
-            'nodes': graph_nodes,
-            'links': links
-        }
-        logger.info(graph_nodes)
-        # Save to GRAPH_CACHE_PATH using the json_serial function for non-standard types
-        with open(GRAPH_CACHE_PATH, 'w', encoding='utf-8') as f:
-            json.dump(data_to_save, f, indent=4)
-        logger.info(f"Graph data saved to {GRAPH_CACHE_PATH} at {datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
-    except Exception as e:
-        logger.info(f"Error saving graph data to {GRAPH_CACHE_PATH}: {e}")
-
 async def geolocation_background_service(interval_seconds: int = 3600):
     """
     Runs get_locations_for_nodes periodically in the background.
@@ -898,7 +880,6 @@ async def geolocation_background_service(interval_seconds: int = 3600):
             logger.error(f"Error in geolocation background service: {e}", exc_info=True)
 
         await asyncio.sleep(interval_seconds) # Wait for the next interval
-
 
 # - - - Routes
 @app.route('/')

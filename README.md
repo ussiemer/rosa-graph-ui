@@ -1,5 +1,5 @@
-# rosa-textblob-graph
-A force-graph visualizing interconnections between noun phrases in Rosa Luxemburg's works. It will recognize named entities (e.g. person, location) from any text source, too. Just drop files into the text folder.
+# rosa-graph-ui
+A 2D-force-graph visualizing interconnections in Rosa Luxemburg's works. It will recognize named entities (e.g. persons, locations, nationalities or religious or political groups) from any text source. Just drop files into the text folder.
 
 ⚠️ Still in early alpha stage
 
@@ -59,6 +59,74 @@ You will need an api key from https://geocode.maps.co/
 sudo docker run -p 5000:5000 -e BASE_URL="http://localhost:5000" -e APP_NAME="your app name" --name container-name name
 ```
 
-# Licenses
+### Folders in pages will be submenu categories
+The hamburger navigation will automatically populate.
 
+* Create folder
+
+* Create index.md in folder as a landing-page
+```
+  ---
+  title:
+  author:
+  date: 2024-06-05 10:00
+  slug: index
+  language: en
+  ---
+
+  <div id="nameofyourfolder-page-list">
+      <p>Loading our services...</p>
+  </div>
+
+```
+
+* Create your md files. They will appear in the index page-list.
+
+## Meta information from markdown (*.md)
+You can add **any** meta-information and use it in your markdown file.
+<pre>
+  e.g. {{ page_metadata.yourmetaname }}
+</pre>
+
+Meta information will render and connect to nodes.
+
+### Licenses
+
+* Markdown (BSD 3-Clause License)
+This is a Python implementation of John Gruber’s Markdown.
+https://python-markdown.github.io/
+
+* Quart (MIT License, Copyright 2017 Pallets)
+Quart is an asyncio reimplementation of the popular Flask microframework API. This means that if you understand Flask you understand Quart.
+https://quart.palletsprojects.com/en/latest/
+
+* Frontmatter (MIT License, Copyright Chris Amico)
+Jekyll-style YAML front matter offers a useful way to add arbitrary, structured metadata to text documents, regardless of type.
+https://python-frontmatter.readthedocs.io/en/latest/
+
+* Gunicorn (2009-2024 (c) Benoît Chesneau <benoitc@gunicorn.org>, 2009-2015 (c) Paul J. Davis <paul.joseph.davis@gmail.com>)
+gunicorn 'Green Unicorn' is a WSGI HTTP Server for UNIX, fast clients and sleepy applications.
+https://github.com/benoitc/gunicorn/tree/master
+https://gunicorn.org
+
+* Hypercorn (MIT License, Copyright P G Jones 2018)
+Hypercorn is an ASGI and WSGI Server based on Hyper libraries and inspired by Gunicorn.
+https://github.com/pgjones/hypercorn/tree/main
+
+* Uvicorn (BSD 3-Clause "New" or "Revised" License, Copyright © 2017-present, Encode OSS Ltd. All rights reserved.)
+An ASGI web server, for Python. 🦄
+https://github.com/encode/uvicorn/tree/master
+
+* Regex (Apache Software License, Matthew Barnett)
+This regex implementation is backwards-compatible with the standard 're' module, but offers additional functionality.
+https://github.com/mrabarnett/mrab-regex
+
+* Python-dotenv (BSD 3-Clause "New" or "Revised" License, Copyright (c) 2014, Saurabh Kumar (python-dotenv), 2013, Ted Tieken (django-dotenv-rw), 2013, Jacob Kaplan-Moss (django-dotenv))
+https://github.com/theskumar/python-dotenv/tree/main
+
+* Spacy (The MIT License (MIT), Copyright (C) 2016-2024 ExplosionAI GmbH, 2016 spaCy GmbH, 2015 Matthew Honnibal)
+https://github.com/explosion/spaCy/blob/master/LICENSE
+
+* Textblob (Copyright Steven Loria and contributors)
+https://textblob.readthedocs.io/en/dev/license.html
 
