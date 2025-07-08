@@ -34,6 +34,8 @@ logger = logging.getLogger(__name__)
     xx_ent_wiki_sm
     # german_high_accuracy
     de_dep_news_trf
+    # russian high high accuracy
+
 
     notes:
         - Doc.similarity method
@@ -825,6 +827,7 @@ def register_markdown_content_routes(app_instance: Quart, folder_name: str, base
                     md_template_content,
                     **jinja_vars
                 )
+
                 html_content = markdown.markdown(rendered_jinja_markdown)
 
                 display_title = page_metadata.get('title', sl.replace('-', ' ').title())

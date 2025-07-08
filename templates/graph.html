@@ -926,7 +926,7 @@
             GraphInstance.d3Force('link', forceLink()
                 .distance(link => link.type === 'post' ? catgoryLinkDistanceMultiplier : linkDistanceMultiplier)
                 .strength(linkStrength)
-            );
+            );+
 
             // Non overlapping nodes
             GraphInstance.d3Force('collide', forceCollide(node => node.numConnections  || 5) // Use a function to get node-specific radius
@@ -963,7 +963,6 @@
 
                 // Init graph instances
                 window.GraphInstance = await initGraph(graphData);
-                //window.Graph = await init3DGraph(graphData);
 
                 // Hide loading indicator
                 if (loadingDiv) loadingDiv.style.display = 'none';
