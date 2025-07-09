@@ -348,16 +348,17 @@
         let graphData = { nodes: [], links: [] };
 
         // Initialize the map
-        var map = L.map('map', {
+        let map = L.map('map', {
             zoomControl: false
         }).setView([52.5200, 13.4050], 5); // Berlin coordinates: [latitude, longitude], Zoom level: 5 (Europe)
+
 
         // Add custom zoom controls to the bottom right
         L.control.zoom({ position: 'bottomright' }).addTo(map);
 
         // Define Base Layers
         // 1. OpenStreetMap Standard Layer
-        var osmStandard = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        let osmStandard = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
             maxZoom: 19,
             attribution: '&copy; <a href="http://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
         });
@@ -987,6 +988,10 @@
                 const personSlider  = document.getElementById('personSlider');
                 const locationSlider = document.getElementById('locationSlider');
                 const customMetaSlider = document.getElementById('customMetaSlider');
+
+                map.on('click', function(e) {
+                    infoPanel.style.display = 'none';
+                });
 
                 customMetaSlider.addEventListener('input', function() {
                     customMetaSize = parseFloat(this.value);
