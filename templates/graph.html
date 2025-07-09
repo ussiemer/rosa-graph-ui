@@ -898,7 +898,7 @@
                 .linkWidth(linkWidth)
                 .linkColor('type') // ToDo: Set for type
                 .linkAutoColorBy('type')
-                .linkLineDash(link => link.dashed && lineDash)
+                //.linkLineDash(link => link.dashed && lineDash)
                 //.linkDirectionalParticles(0.07)
                 .d3AlphaDecay(alphaDecay) // Simulation cool down
                 .d3VelocityDecay(velocityDecay) // Simulates the medium resistance.
@@ -915,24 +915,30 @@
                         //console.log('Hovered Node:', node); // Keep for debugging
                     }
                     graphContainer.style.cursor = node ? 'pointer' : null;
+                })
+                .onLinkClick(link => {
+                    if(link)
+                    {
+                        console.log(link);
+                    }
                 });
 
-            GraphInstance.d3Force('charge', forceManyBody()
-                .strength(node => chargeStrength * Math.sqrt(node.numConnections || 1)) // Repulsion proportional to connections
-                .distanceMin(chargeDistanceMin)
-                .distanceMax(chargeDistanceMax)
-            );
+            // GraphInstance.d3Force('charge', forceManyBody()
+            //     .strength(node => chargeStrength * Math.sqrt(node.size || 1)) // Repulsion proportional to connections
+            //     .distanceMin(chargeDistanceMin)
+            //     .distanceMax(chargeDistanceMax)
+            // );
+            //
+            // GraphInstance.d3Force('link', forceLink()
+            //     .distance(link => link.type === 'post' ? catgoryLinkDistanceMultiplier : linkDistanceMultiplier)
+            //     .strength(linkStrength)
+            // );+
+            //
+            // // Non overlapping nodes
+            // GraphInstance.d3Force('collide', forceCollide(node => node.size  || 5) // Use a function to get node-specific radius
+            // );
 
-            GraphInstance.d3Force('link', forceLink()
-                .distance(link => link.type === 'post' ? catgoryLinkDistanceMultiplier : linkDistanceMultiplier)
-                .strength(linkStrength)
-            );+
-
-            // Non overlapping nodes
-            GraphInstance.d3Force('collide', forceCollide(node => node.numConnections  || 5) // Use a function to get node-specific radius
-            );
-
-            return GraphInstance;
+                return GraphInstance;
         }
 
         // --- 6. Event Listeners and Initial Setup ---
