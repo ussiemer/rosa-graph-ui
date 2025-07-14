@@ -18,7 +18,7 @@ Exactly these facts might lead you to underrate the importance of the fight for 
 
 The capitalist state has not been able to keep women from taking on all these duties and efforts of political life. Step by step, the state has indeed been forced to grant and guarantee them this possibility by allowing them union and assembly rights. Only the last political right is denied women: the right to vote, to decide directly on the people’s representatives in legislature and administration, to be an elected member of these bodies. But here, as in all other areas of society, the motto is: “Don’t let things get started!” But things have been started. The present state gave in to the women of the proletariat when it admitted them to public assemblies, to political associations. And the state did not grant this voluntarily, but out of necessity, under the irresistible pressure of the rising working class. It was not least the passionate pushing ahead of the proletarian women themselves which forced the Prusso-German police state to give up the famous “women’s section”
 
-[A]
+## [A]
 in gatherings of political associations and to open wide the doors of political organizations to women. This really set the ball rolling. The irresistible progress of the proletarian class struggle has swept working women right into the whirlpool of political life. Using their right of union and assembly, proletarian women have taken a most active part in parliamentary life and in election campaigns. It is only the inevitable’ consequence, only the logical result of the movement that today millions of proletarian women call defiantly and with self-confidence:
 
 Let us have suffrage!
@@ -36,13 +36,13 @@ Considering all this, the proletarian woman’s lack of political rights is a vi
 
 A hundred years ago, the Frenchman Charles Fourier, one of the first great prophets of socialist ideals, wrote these memorable words: In any society, the degree of female emancipation is the natural measure of the general emancipation.
 
-[B]
+## [B]
 This is completely true for our present society. The current mass struggle for women’s political rights is only an expression and a part of the proletariat’s general struggle for liberation. In this lies its strength and its future. Because of the female proletariat, general, equal, direct suffrage for women would immensely advance and intensify the proletarian class struggle. This is why bourgeois society abhors and fears women’s suffrage. And this is why we want and will achieve it. Fighting for women’s suffrage, we will also hasten the coming of the hour when the present society falls in ruins under the hammer strokes of the revolutionary proletariat.
 
-[A]
+## [A]
 The “women’s section” had been instituted in 1902 by the Prussian Minister von Hammerstein. According to this disposition, a special section of the room was reserved for women at political meetings.
 
-[B]
+## [B]
 Though Rosa Luxemburg could not have known it, Karl Marx cites these same words in the third of the
 Economic and Philosophical Manuscnpis of 1844 when he discusses the nature of communist society.
 
