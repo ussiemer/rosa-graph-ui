@@ -204,7 +204,7 @@
         }
 
     </style>
-    <script src="https://cdn.jsdelivr.net/npm/force-graph"></script>
+    <script src="static/js/force-graph.js"></script>
 {% endblock %}
 {% block content %}
     <div id="graph-container">
@@ -265,9 +265,10 @@
     </div>
     <script type="module">
         // --- 1. Imports ---
+        // ToDo: Remove, rewrite
         import elementResizeDetectorMaker from 'https://esm.sh/element-resize-detector';
+        // D3 Forces, import local lib
         import { forceCollide, forceManyBody, forceLink, forceX, forceY, forceCenter, } from 'https://esm.sh/d3-force';
-        import { CSS2DRenderer, CSS2DObject } from 'https://esm.sh/three/examples/jsm/renderers/CSS2DRenderer.js';
 
         // --- 2. DOM Element References (Constants) ---
         const graphContainer = document.getElementById('graph-container');

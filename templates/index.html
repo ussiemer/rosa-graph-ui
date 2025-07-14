@@ -10,11 +10,7 @@
     <link rel="canonical" href="{{ base_url + page_metadata['path'] }}">
     <link rel="stylesheet" href="/static/style.css">
     <link rel="icon" type="image/x-icon" href="/static/favicon.svg">
-    <link
-      rel="stylesheet"
-      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
-      crossorigin=""
-    />
+    <link rel="stylesheet" href="/static/css/leaflet.css" crossorigin=""/>
     <meta name="robots" content="index, follow">
     <meta property="og:title" content="{{ title if title else app_name }}">
     <meta property="og:description" content="{{ page_metadata['description'] if page_metadata['description'] else app_config['APP_DESCRIPTION']}}">
@@ -112,7 +108,7 @@
     {# Load app class via script.js #}
     <script src="/static/script.js"></script>
     <!-- Start of leaflet -->
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin="">
+    <script src="/static/js/leaflet.js" crossorigin="">
     </script>
   </body>
 </html>

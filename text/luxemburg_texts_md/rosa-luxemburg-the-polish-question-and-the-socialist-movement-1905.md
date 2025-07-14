@@ -1,46 +1,34 @@
 ---
 title: "Rosa Luxemburg: The Polish Question and the Socialist Movement (1905)"
 author: "Rosa Luxemburg"
-date: 2025-06-24 22:16
+date: 1905-06-24 22:16
 type: page
----
-Rosa Luxemburg: The Polish Question and the Socialist Movement (1905)
-Rosa Luxemburg
-Foreword to the Anthology:
-The Polish Question and the Socialist Movement
-[
-1]
-(1905)
-First
-Published:
-The book to which this essay was the 
+published: "The book to which this essay was the
 foreword,
-Kwestja polska a ruch socjalistyczny : zbiór artykułów o 
+Kwestja polska a ruch socjalistyczny zbiór artykułów o
 kwestji polskiej R. Luxemburg, K. Kautsky'ego, F. Mehringa, Parvusa i innych,
-was published in Polish in Krakow in 1905 
-by R. Moszoro. In addition to this f
-oreword
-, it contained 
-articles by Rosa Luxemburg, Karl Kautsky, Franz Mehring, “Parvus” (i.e. A. Helphand), 
-and others.
-Source:
-The National Question – Selected Writings by Rosa Luxemburg
-, edited and introduced by the late Horace B. Davis, Monthly Review Press, 1976.
-Translated:
-Original in Polish, translated to German, this version from the German to English. We realize this is
-not at all
-a desirable situation, and copyright free translations direct from the Polish would be highly prefered.
-Transcription/Markup:
-Ted Crawford/Brian Baggins
-Public Domain:
-You can freely copy, distribute, display and perform this work; as well as make derivative and commercial works. Please credit the source above as well as the Marxists Internet Archive.
-Habent sue fate libelli!
-as the saying goes, and a fitting epigraph indeed to the present volume, a collection of articles on the Polish question that have appeared, written by various authors, in different journals, in different years, and in different languages. The book, in fact, contains a sampling of the intellectual history of Polish Socialism, and provides us with a conspectus of a truly unique phenomenon, namely, the lengthy debate that took place in the international press around the political program of Polish Socialists, in particular around the International Socialist Congress in London in 1896.
-It was no mere coincidence that the internal affairs of Polish Socialists were brought into the European forum and placed before the tribunal of international socialism. Indeed, the exchange of opinion over the tactics of the labor parties in the various countries has become more and more the custom of late in the Socialist International. The history of Jaurèsism
+was published in Polish in Krakow in 1905
+by R. Moszoro.
 
-or the general strike of the Belgian Labor Party in April 1902
+In addition to this foreword, it contained
+articles by Rosa Luxemburg, Karl Kautsky, Franz Mehring, “Parvus” (i.e. A. Helphand),
+and others."
+source: "The National Question – Selected Writings by Rosa Luxemburg
+, edited and introduced by the late Horace B. Davis, Monthly Review Press, 1976."
+transcribed:
+    - Ted Crawford
+    - Brian Baggins
+license: "You can freely copy, distribute, display and perform this work; as well as make derivative and commercial works. Please credit the source above as well as the Marxists Internet Archive."
+---
+# Rosa Luxemburg: The Polish Question and the Socialist Movement (1905)
 
-– certainly illustrate the point; each provoked a lively discussion in the German, Dutch, and Russian press – and elsewhere as well.
+Foreword to the Anthology:
+
+## The Polish Question and the Socialist Movement
+
+Habent sue fate libelli! as the saying goes, and a fitting epigraph indeed to the present volume, a collection of articles on the Polish question that have appeared, written by various authors, in different journals, in different years, and in different languages. The book, in fact, contains a sampling of the intellectual history of Polish Socialism, and provides us with a conspectus of a truly unique phenomenon, namely, the lengthy debate that took place in the international press around the political program of Polish Socialists, in particular around the International Socialist Congress in London in 1896.
+It was no mere coincidence that the internal affairs of Polish Socialists were brought into the European forum and placed before the tribunal of international socialism. Indeed, the exchange of opinion over the tactics of the labor parties in the various countries has become more and more the custom of late in the Socialist International. The history of Jaurèsism or the general strike of the Belgian Labor Party in April 1902 – certainly illustrate the point; each provoked a lively discussion in the German, Dutch, and Russian press – and elsewhere as well.
+
 In particular, the opportunist tendency, which reared its head throughout the entire international movement a few years ago, taking everywhere almost identical forms and provoking almost identical counterblasts from the revolutionary flank, gave rise to a curious confraternity among like-minded groups in different countries. Thus its net effect was actually to tighten international bonds, despite its inherent tendency to foster national and local parochialism and fragment the socialist movement. But Polish Socialism occupies – or at any rate once occupied – a unique position in its relation to international socialism, a position which can be traced directly to the Polish national question.
 That the Polish insurrections should have aroused the warmest sympathies among European democrats need hardly cause surprise. But it was political interests – not merely the bonds of sympathy – that tied the Polish question to the cause of democracy in the West. From the time that Russian tsardom entered internal European politics, acting, through the Holy Alliance, as the gendarme of international reaction, democrats in France, and especially in Germany, have had to regard it as an actively hostile force which had to be effectively neutralized if a European revolution was to succeed. Yet within Russia itself, within the Russian society, no revolutionary signs were yet visible. The first manifestations along these lines – the Decembrist movement at the beginning of the nineteenth century,
 
@@ -53,42 +41,32 @@ Neue Rheinische Zeitung
 What prospects this tactic actually had for success, or the extent to which it had any basis in reality, need not occupy us here. For the present, our only concern is to establish that in these circumstances, and in them alone, lies the basis for the traditional views on the Polish question that international socialism was later to inherit. Not socialist theory or tactics, but the burning political exigencies of German democracy at the time – the practical interests of the bourgeois revolution in Western Europe – determined the viewpoint that Marx, and later Engels, adopted with respect to Russia and Poland.
 
 Even at first glance this standpoint reveals its glaring lack of inner relation to the social theory of Marxism. By failing to analyze Poland and Russia as class societies bearing economic and political contradictions in their bosoms, by viewing them not from the point of view of historical development but as if they were in a fixed, absolute condition as homogeneous, undifferentiated units, this view ran counter to the very essence of Marxism.
-To Western democracy at that time Poland was the land of insurgents and Russia the land of reaction – nothing more. Neither the social circumstances, the economic basis, nor the political content of the Polish insurrections had any real existence for either German Socialists or bourgeois democrats, or at least they were accorded very little importance: so little, in fact, that as late as 1875, in his reply to Tkacev,
 
-in the journal
-Volkstaat
-, Engels begins his enumeration of the factors undermining Russian absolutism thus: “First come
-the Poles
-. “
+To Western democracy at that time Poland was the land of insurgents and Russia the land of reaction – nothing more. Neither the social circumstances, the economic basis, nor the political content of the Polish insurrections had any real existence for either German Socialists or bourgeois democrats, or at least they were accorded very little importance: so little, in fact, that as late as 1875, in his reply to Tkacev, in the journal Volkstaat, Engels begins his enumeration of the factors undermining Russian absolutism thus: “First come the Poles.“
 
 But in point of fact, when Engels wrote these words “the Poles.” i.e., that undifferentiated nation whose sole concern was presumably the struggle for independence, had long ceased to exist – if indeed they had ever existed. For at just this time Poland was experiencing the greatest orgies of “organic labor,” the frantic dance of capitalism and capitalist enrichment over the graves of the Polish nationalist movements and the Polish nobility, by then a thing of the past. Shortly thereafter, history was to provide graphic proof that Poland had ceased to be the land of “the Poles” and had become a fully modern bourgeois society, rent by class contradictions and class struggle: only two or three years after Engels wrote these words, the Socialist movement was to make its first entry onto the stage of Polish history.
-For a long time, these traditional views on Poland lay dormant in international socialism. After the last insurrection, the trumpet blasts of national struggle died away. Polish capitalists no longer drew the attention of all of Europe by the clatter of their arms. The bourgeois cry, “
-enrichissez-vous
-,” requires universal peace and tranquillity; like the violet, it prefers to hide itself away among the shadows, and shies from nothing so much as from the envious eyes of its neighbors. And Polish Socialists, for their part, far from striving to link their politics with the traditions of rebellion at the outset, did, in fact, just the opposite: from the start they took up a fully conscious and determined stand
-against
+For a long time, these traditional views on Poland lay dormant in international socialism. After the last insurrection, the trumpet blasts of national struggle died away. Polish capitalists no longer drew the attention of all of Europe by the clatter of their arms. The bourgeois cry, “ enrichissez-vous,” requires universal peace and tranquillity; like the violet, it prefers to hide itself away among the shadows, and shies from nothing so much as from the envious eyes of its neighbors. And Polish Socialists, for their part, far from striving to link their politics with the traditions of rebellion at the outset, did, in fact, just the opposite: from the start they took up a fully conscious and determined stand against
 these traditions in Polish society, and what is more, abstained from any reliance on them even within the ranks of international socialism itself. Indeed, the first serious Socialist organization in Poland – the “Proletariat” Party – made its opposition to the nationalist movements and its sharp criticism of them the
-keystone
-of its class position.
+keystone of its class position.
 
-The founders and theoretical leaders of the Proletariat Party were by no means unfamiliar with Marx’s and Engels’ opinions on the Polish question, yet they were not in the least confused by them; on the contrary, they regarded them merely as the outworn vestige of old views that had been based on an ignorance of the social content of the nationalist movements within Poland and of the social changes that had taken place within the country since the last insurrection. When the group,
-Równosć
-,
+The founders and theoretical leaders of the Proletariat Party were by no means unfamiliar with Marx’s and Engels’ opinions on the Polish question, yet they were not in the least confused by them; on the contrary, they regarded them merely as the outworn vestige of old views that had been based on an ignorance of the social content of the nationalist movements within Poland and of the social changes that had taken place within the country since the last insurrection. When the group, Równosć, i.e., Ludwik Waryński, Stanislav Mendelson, Szymon Dickstein, and their comrades called an international meeting in Geneva in November 1880, on the fiftieth anniversary of the November insurrection to make clear once and for all their emphatically anti-nationalist position, among the various letters and telegrams they received was also one from Marx and Engels which tersely summed up the historical relationship between the slogan of Polish independence and the revolution in the West:
 
-i.e.,
-Ludwik Waryński, Stanislav Mendelson, Szymon Dickstein, and their comrades called an international meeting in Geneva in November 1880, on the fiftieth anniversary of the November insurrection to make clear once and for all their emphatically anti-nationalist position, among the various letters and telegrams they received was also one from Marx and Engels which tersely summed up the historical relationship between the slogan of Polish independence and the revolution in the West:
 The cry “Let Poland live!” which then resounded throughout Western Europe was not only an expression of sympathy and support for the patriotic fighters who had been crushed by brute force – this cry greeted the people all of whose revolts, in themselves so disastrous, always held back the advance of counter-revolution: the people, whose best sons never ceased to carry out armed resistance and always fought under the flag of the people’s revolutions. On the other hand the partition of Poland consolidated the Holy Alliance, that mask for the hegemony of the Tsars over all European countries. Thus the cry “Let Poland live!” in and of itself meant: “Death to the Holy Alliance, death to the military despotisms of Russia, Prussia, Austria, death to the Mongolian supremacy over contemporary society.”
+
 The letter ends with the words:
+
 The Poles therefore played outside the borders of their country a great role in the battle for the freeing of the proletariat: they were its best international fighters. To-day, since this battle is developing among the Polish people themselves, the propaganda and press of the revolutionary movement may support it, may join with the efforts of our Russian brothers; that will be one more reason for reviving the old cry: “Let Poland live!”
 
 In his wide-ranging address to the meeting, Ludwik Waryński said the following in reply to this letter:
 The Triple Alliance had its adversary in the International, which had called all working people to struggle under a common banner, the banner of international revolution. But not feeling itself in possession of enough forces to meet the reaction head-on, the International did not trouble itself to subsume the Polish question under a general program for the liberation of the proletariat. It was thought that the Polish revolutionary patriots were the only organized force in the Russian empire that could check the tsar’s efforts to intervene in Europe in support of reaction. For a long time, our part in the international movement was reduced to this.
-Even the authors of
-The Communist Manifesto
-linked their immortal rallying cry: “Proletarians of all countries unite,” with another that was attractive even to the bourgeoisie and the privileged classes in general: the cry “Long live Poland!” This regard and sympathy for Poland, the Poland of the exploiters and the exploited, demonstrates that previous political expediencies have still today retained their force in the eyes of its defenders.
+
+Even the authors of The Communist Manifesto linked their immortal rallying cry: “Proletarians of all countries unite,” with another that was attractive even to the bourgeoisie and the privileged classes in general: the cry “Long live Poland!” This regard and sympathy for Poland, the Poland of the exploiters and the exploited, demonstrates that previous political expediencies have still today retained their force in the eyes of its defenders.
+
 But the relevance of these earlier interests is gradually diminishing, and
-we may hope that they will soon be forgotten
-.
+we may hope that they will soon be forgotten.
+
 Waryński was wrong. The Polish traditions were, indeed, forgotten for a time in the international socialist movement; but they did not disappear – even though the historical conditions which had originally given rise to them had changed radically. Even ideology bears the stamp of conservatism, and the ideology of the working-class movement – even granting the thoroughly revolutionary spirit of its world view – is no exception to this rule. In its positions and attitudes on particular questions it lags considerably behind actual developments, to which it must from time to time readjust through a process of radical revision. But the Social Democracy is a party of political struggle, not of philosophical inquiry for the attainment of abstract truths. Hence, it takes up the revision of its old, out-of-date views only when the tangible interests of the working-class movement make such a revision necessary. Traditional views thus often lie for a long time uncontested in the treasure chest of Social Democracy, though the circumstances to which they were attuned may have long since disappeared from the scene. It is only when new developments cause the emergence of new vital needs for the movement which stand in flagrant contradiction with these musty old traditions, and collide with them, that political opinion drags them into the light for a thorough critical review.
+
 That is what happened with Socialists’ traditional views on the Polish question. Though they had been preserved in spirit, practical politics provided them no chance for public airing. There were no Polish national movements that might have given them a new breath of life, and the Polish Socialists had, as we have seen, avoided the embarrassment of these old ideas by simply ignoring them and pursuing a strongly anti-nationalist policy without asking anybody’s permission.
 But the entry of the social-patriotic tendency, represented by the Polish Socialist Party, onto the scene in 1893 changed all that.
 
