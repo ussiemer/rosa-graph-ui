@@ -26,11 +26,8 @@ class App {
             searchInput: document.getElementById('searchInput'),
             searchResultsContainer: document.getElementById('searchResults'),
             servicesPageRoll: document.getElementById('service-text-list'),
-            primaryCollapsibleToggle: document.getElementById('toggleCollapsible'),
-            primaryCollapsibleContent: document.getElementById('myCollapsibleDiv'),
             osmToggleButton: document.getElementById('osmToggleButton'),
             osmmap: document.getElementById('map'),
-
         };
     }
 
@@ -555,17 +552,6 @@ class App {
         this.setInitialTheme();
         this.dom.osmmap.style.display = 'none';
 
-        if (this.dom.primaryCollapsibleToggle && this.dom.primaryCollapsibleContent) {
-            this.collapsibles.myCollapsible = new Collapsible(
-                this.dom.primaryCollapsibleToggle,
-                this.dom.primaryCollapsibleContent,
-                'collapsibleDivState',
-                false
-            );
-        } else {
-             console.warn('Primary collapsible elements not found for initialization.');
-        }
-
         window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', event => {
             if (!localStorage.getItem('theme')) {
                 this.applyTheme(event.matches);
@@ -629,12 +615,6 @@ class Collapsible {
     init() {
         this.loadState();
         this.toggleElement.addEventListener('change', this.saveState.bind(this));
-        // If it's a button, use 'click' listener instead of 'change'
-        // if (this.toggleElement.tagName === 'BUTTON') {
-        //     this.toggleElement.addEventListener('click', this.toggle.bind(this));
-        // } else { // Assume it's a checkbox or similar input
-        //     this.toggleElement.addEventListener('change', this.saveState.bind(this));
-        // }
     }
 
     /**

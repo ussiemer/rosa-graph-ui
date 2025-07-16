@@ -229,6 +229,11 @@
                 <input type="range" id="linkWidthSlider" min="0" max="2.1" value="0.07" step="0.01" aria-label="Link Width">
                 <label for="locationSlider">Location size: </label>
                 <input type="range" id="locationSlider" min="0" max="2.1" value="0.42" step="0.01" aria-label="Location Size">
+                <label for="organizationSlider">Organization size: </label>
+                <input type="range" id="organizationSlider" min="0" max="7.0" value="0.42" step="0.01" aria-label="Organization Size">
+                <label for="numConnectionsThresholdSlider">Number of connections threshold</label>
+                <input type="range" id="numConnectionsThresholdSlider" min="0" max="7.0" value="0.42" step="0.01" aria-label="Number of connections threshold">
+
                 <label for="personSlider">Person size: </label>
                 <input type="range" id="personSlider" min="0" max="2.1" value="0.42" step="0.01" aria-label="Person Size">
                 <label for="customMetaSlider">Custom meta size: </label>
@@ -266,9 +271,19 @@
     <script type="module">
         // --- 1. Imports ---
         // ToDo: Remove, rewrite
-        import elementResizeDetectorMaker from 'https://esm.sh/element-resize-detector';
+        import elementResizeDetectorMaker from '/static/js/element-resize-detector.mjs';
         // D3 Forces, import local lib
-        import { forceCollide, forceManyBody, forceLink, forceX, forceY, forceCenter, } from 'https://esm.sh/d3-force';
+        import forceCollide from "/static/js/collide.js"
+        import forceManyBody from "/static/js/manyBody.js"
+        import forceLink from "/static/js/link.js"
+        import forceX from "/static/js/x.js"
+        import forceY from "/static/js/y.js"
+        import forceCenter from "/static/js/center.js"
+        import simulation from "/static/js/simulation.js"
+        //import batchProcessor from "/static/js/batch-processor.mjs";
+        import { dispatch } from "/static/js/d3-dispatch.mjs";
+        import { quadtree } from "/static/js/d3-quadtree.mjs";
+        import { timer } from "/static/js/d3-timer.mjs";
 
         // --- 2. DOM Element References (Constants) ---
         const graphContainer = document.getElementById('graph-container');
@@ -305,8 +320,8 @@
             'person': '👤',
             'organization': '⊛',
             'norp': '👥',
-            'time': '',
-            'rosa': '',
+            'time': 'time',
+            'rosa': 'rosa',
             'custom_meta': '🛈',
             'default': '🌐'
         };
@@ -347,6 +362,7 @@
         let cooldownTime = 600000;
         let geoData = [];
         let graphData = { nodes: [], links: [] };
+        let numConnectionsThreshold = 7;
 
         // Initialize the map
         let map = L.map('map', {
@@ -438,7 +454,7 @@
         function calculateNodeDisplaySize(node, globalScale) {
             let size = NODE_SIZE_BASE;
             if (node.numConnections) {
-                size = NODE_SIZE_BASE * (node.numConnections * 0.035);
+                size = NODE_SIZE_BASE * (node.numConnections * 0.077);
             }
             return Math.max(size, NODE_SIZE_BASE);
         }
@@ -454,6 +470,7 @@
             let labelText = `${EMOJI_MAP[node.type] || ''}`;
 
             let baseNodeSize = calculateNodeDisplaySize(node, globalScale);
+
 
             if(node.type === 'page')
             {
@@ -807,7 +824,7 @@
             };
         }
 
-        // Function to filter nodes based on type (used by the buttons)
+        // Function to filter nodes based on type or number of connections
         window.filterNodes = function(filterType) {
             const visibleNodes = new Set();
             let dataToDisplay = { nodes: [], links: [] };
@@ -822,8 +839,12 @@
                 // Add directly visible nodes based on filter type.
                 originalGraphData.nodes.forEach(node => {
                     if (typesToShow.includes(node.type)) {
-                        visibleNodes.add(node.id);
+                        if(node.numConnections > numConnectionsThreshold)
+                        {
+                            visibleNodes.add(node.id);
+                        }
                     }
+
                 });
 
                 // Filter links to include only those whose source and target are both visible nodes
@@ -989,9 +1010,21 @@
                 const personSlider  = document.getElementById('personSlider');
                 const locationSlider = document.getElementById('locationSlider');
                 const customMetaSlider = document.getElementById('customMetaSlider');
+                const organizationSlider = document.getElementById('organizationSlider');
+                const numConnectionsThresholdSlider = document.getElementById('numConnectionsThresholdSlider');
 
                 map.on('click', function(e) {
                     infoPanel.style.display = 'none';
+                });
+
+                numConnectionsThresholdSlider.addEventListener('input', function() {
+                    numConnectionsThreshold = parseFloat(this.value);
+                    GraphInstance.d3ReheatSimulation(1);
+                });
+
+                organizationSlider.addEventListener('input', function() {
+                    organizationSize = parseFloat(this.value);
+                    GraphInstance.d3ReheatSimulation(1);
                 });
 
                 customMetaSlider.addEventListener('input', function() {

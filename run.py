@@ -1057,6 +1057,8 @@ async def static_files(filename):
     '''
         Serving static files
     '''
+    if filename.endswith('.js') or filename.endswith('.mjs'):
+        return await send_from_directory('static/js', filename, mimetype='application/javascript')
     return await send_from_directory(os.path.join(app.root_path, 'static'), filename)
 
 @app.route('/api/graph-data')
