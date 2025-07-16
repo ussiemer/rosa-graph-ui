@@ -142,3 +142,6 @@ https://github.com/rstudio/leaflet/blob/main/LICENSE.note
 
 * Open Street Map ( OpenStreetMap is open data, licensed under the Open Data Commons Open Database License (ODbL) by the OpenStreetMap Foundation (OSMF).
 https://www.openstreetmap.org/copyright
+
+* D3 forces (ISC license, Copyright 2010-2021 Mike Bostock)
+https://github.com/d3/d3-force
