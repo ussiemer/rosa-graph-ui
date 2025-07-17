@@ -44,7 +44,7 @@ logger.info("SpaCy language detection pipeline initialized.")
 LANG_MODEL_MAP = {
     'en': 'en_core_web_lg',
     'ru': 'ru_core_news_md',
-    'de': 'de_core_news_md',
+    'de': 'de_core_news_lg',
     'pl': 'pl_core_news_md',
     'uk': 'uk_core_news_md',
     'zh': 'zh_core_news_md',
@@ -689,7 +689,7 @@ async def get_locations_for_nodes():
         if cached_data and 'lat' in cached_data and 'lon' in cached_data and (cached_data['lat'] != 0 or cached_data['lon'] != 0):
             # Update the global nodes dictionary as this was loaded from cache
             nodes[node_id].update({'lat': cached_data['lat'], 'lon': cached_data['lon']})
-            logger.info(f"Loaded '{nodes[node_id]['name']}' (ID: {node_id}) from cache: Lat={cached_data['lat']}, Lon={cached_data['lon']}")
+            #logger.info(f"Loaded '{nodes[node_id]['name']}' (ID: {node_id}) from cache: Lat={cached_data['lat']}, Lon={cached_data['lon']}")
         else:
             # This item was not in cache, so it needs geocoding
             uncached_location_ids.append(node_id)
