@@ -139,6 +139,8 @@
             font-size: 0.42rem;
             margin: 0;
             padding: 0;
+            width: 100%;
+            display: flex;
         }
 
         #settingsPanel button {
@@ -244,7 +246,7 @@
             <button id="settingsToggleBtn" aria-label="Graph Settings (G)" accessKey="G">⚙</button>
             <div id="settingsPanel" class="collapsible-content">
                 <label for="pageSizeSilder">Page Size: </label>
-                <input type="range" id="pageSizeSilder" min="0.0" max="2.1" value="0.07" step="0.01" aria-label="Page Size">
+                <input type="range" id="pageSizeSilder" min="0.0" max="2.1" value="0.21" step="0.01" aria-label="Page Size">
                 <label for="catgorySizeSilder">Category Size: </label>
                 <input type="range" id="catgorySizeSilder" min="0.0" max="2.1" value="0.07" step="0.01" aria-label="Category Size">
                 <label for="tagSizeSilder">Tag Size: </label>
@@ -363,7 +365,7 @@
         // --- 4. Global Variables (State Management) ---
         let GraphInstance;
         let originalGraphData; // Will hold the full, unfiltered graph data (nodes and links)
-        let pageSize = 0.7;
+        let pageSize = 0.21;
         let categorySize = 0.07;
         let tagSize = 0.07;
         let authorSize = 0.07;

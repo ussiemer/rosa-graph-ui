@@ -18,6 +18,8 @@ from textblob import TextBlob
 import urllib.request
 import urllib.parse
 import time
+from spacy.language import Language
+from spacy_langdetect import LanguageDetector
 
 # Loading environment variables
 load_dotenv()
@@ -25,30 +27,69 @@ load_dotenv()
 # Logging
 logger = logging.getLogger(__name__)
 
-# Spacy models
-'''
-    url: https://spacy.io/models
-    license:
+# --- SpaCy Language Detection Setup ---
+# Create a lightweight NLP pipeline for language detection.
+# The base language of this blank model doesn't strictly matter for detection.
+@Language.factory("language_detector")
+def create_language_detector(nlp, name):
+    return LanguageDetector()
 
-    # multi_lang_small
-    xx_ent_wiki_sm
-    # german_high_accuracy
-    de_dep_news_trf
-    # russian high high accuracy
+detection_nlp = spacy.blank("en")
+detection_nlp.add_pipe("sentencizer")
+detection_nlp.add_pipe("language_detector", last=True)
+logger.info("SpaCy language detection pipeline initialized.")
 
+# Define your mapping of detected languages to full spaCy models
+# IMPORTANT: Ensure these models are downloaded (e.g., python -m spacy download en_core_web_lg)
+LANG_MODEL_MAP = {
+    'en': 'en_core_web_lg',
+    'ru': 'ru_core_news_md',
+    'de': 'de_core_news_md',
+    'pl': 'pl_core_news_md',
+    'ukr': 'ukr_core_news_md',
+    'zh': 'zh_core_news_md',
+    'fr': 'fr_core_news_md',
+    'es': 'es_core_news_md',
+    'ro': 'ro_core_news_md',
+    'default': 'xx_ent_wiki_sm'
+}
 
-    notes:
-        - Doc.similarity method
-        - Doc.cats
-'''
+# Cache for loaded spaCy models to avoid redundant loading
+_loaded_nlp_models = {}
+
+def get_language_specific_nlp(lang_code):
+    """
+    Loads and caches a spaCy NLP model based on the detected language code.
+    Returns None if the model cannot be found or is not mapped.
+    """
+    model_name = LANG_MODEL_MAP.get(lang_code)
+
+    if model_name:
+        if model_name not in _loaded_nlp_models:
+            logger.info(f"Attempting to load spaCy model: '{model_name}' for language: '{lang_code}'...")
+            try:
+                _loaded_nlp_models[model_name] = spacy.load(model_name, disable=["tok2vec", "tagger", "parser", "attribute_ruler", "lemmatizer"])
+                logger.info(f"Successfully loaded '{model_name}'.")
+            except OSError:
+                logger.error(f"Error: SpaCy model '{model_name}' not found. Please download it using: 'python -m spacy download {model_name}'")
+                return None
+            except Exception as e:
+                logger.error(f"An unexpected error occurred while loading spaCy model '{model_name}': {e}")
+                return None
+        return _loaded_nlp_models[model_name]
+    else:
+        logger.warning(f"No specific spaCy model mapped for language code: '{lang_code}'. NER will be skipped for this text.")
+        return None
+
+# Initializing a default `nlp` for general use if needed elsewhere,
+# but NER processing will use dynamically loaded models.
 try:
     nlp = spacy.load("en_core_web_lg", disable=["tok2vec", "tagger", "parser", "attribute_ruler", "lemmatizer"])
-    #nlp = spacy.load("de_core_news_lg", disable=["tok2vec", "tagger", "parser", "attribute_ruler", "lemmatizer"])
-    logger.info("SpaCy model 'en_core_web_sm' loaded successfully.")
+    logger.info("Default SpaCy model 'en_core_web_lg' loaded successfully.")
 except OSError:
-    logger.info("SpaCy model 'en_core_web_sm' not found. Please run: python -m spacy download en_core_web_sm")
-    logger.info("NER functionality will be skipped.")
-    nlp = None
+    logger.warning("Default SpaCy model 'en_core_web_lg' not found. Please run: python -m spacy download en_core_web_lg")
+    logger.warning("Default NLP functionality will be limited if no other models are loaded.")
+    nlp = None # Set to None if the default model can't be loaded
 
 # Init Quart
 app = Quart(__name__)
@@ -244,8 +285,7 @@ def process_content_item(item, item_type):
             - item_type
 
         Returns:
-
-
+            -
 
         ToDo:
             - word filter
@@ -381,23 +421,22 @@ def process_content_item(item, item_type):
                     custom_meta_map[field_name] = collections.defaultdict(set)
                 custom_meta_map[field_name][value].add(node_id)
 
-    # Named entity recognition for PERSON and LOCATION
-    if item_content and nlp is not None:
-        persons, locations, organizations, norps = analyze_text_for_entities(item_content, nlp)
-        add_persons_as_nodes_and_links(persons, node_id, node_path)
-        add_locations_as_nodes_and_links(locations, node_id, node_path)
-        add_organizations_as_nodes_and_links(organizations, node_id, node_path)
-        add_norps_as_nodes_and_links(norps, node_id, node_path)
+    # Named entity recognition
+    if item_content: # Ensure there's content to analyze
+        # --- Language Detection and Dynamic Model Loading ---
+        doc_detection = detection_nlp(item_content)
+        detected_lang = doc_detection._.language['language']
 
-        #persons_de, locations_de = analyze_text_for_entities(item_content, nlp_de)
-        #persons, locations = analyze_text_for_entities(item_content, nlp)
-        #add_persons_as_nodes_and_links(persons, node_id, node_path)
-        #add_locations_as_nodes_and_links(locations_de, node_id, node_path)
+        nlp_model_for_ner = get_language_specific_nlp(detected_lang)
 
-        # ToDo:
-        #       - Build language pipeline
-        #       - Check for language first
-        #
+        if nlp_model_for_ner:
+            persons, locations, organizations, norps = analyze_text_for_entities(item_content, nlp_model_for_ner)
+            add_persons_as_nodes_and_links(persons, node_id, node_path)
+            add_locations_as_nodes_and_links(locations, node_id, node_path)
+            add_organizations_as_nodes_and_links(organizations, node_id, node_path)
+            add_norps_as_nodes_and_links(norps, node_id, node_path)
+        else:
+            logger.warning(f"Skipping NER for '{node_id}' due to no suitable SpaCy model for language '{detected_lang}'.")
 
 def analyze_text_for_keywords(text_content, num_keywords=42):
     '''
@@ -444,7 +483,7 @@ def analyze_text_for_entities(text, nlp_model):
         | `LOC`       | Non-GPE locations, mountain ranges, bodies of water.     |
         | `PRODUCT`   | Objects, vehicles, foods, etc. (Not services).           |
         | `EVENT`     | Named hurricanes, battles, wars, sports events, etc.     |
-        | `WORK_OF_ART`| Titles of books, songs, etc.                           |
+        | `WORK_OF_ART`| Titles of books, songs, etc.                             |
         | `LAW`       | Named documents made into laws.                          |
         | `LANGUAGE`  | Any named language.                                      |
         | `DATE`      | Absolute or relative dates or periods.                   |
@@ -456,7 +495,7 @@ def analyze_text_for_entities(text, nlp_model):
         | `CARDINAL`  | Numerals that do not fall under another type.            |
     '''
     if nlp_model is None:
-        return set(), set()
+        return set(), set(), set(), set() # Return empty sets for all if no model
 
     doc = nlp_model(text)
     persons = set()
