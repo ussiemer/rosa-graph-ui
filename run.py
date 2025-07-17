@@ -46,11 +46,12 @@ LANG_MODEL_MAP = {
     'ru': 'ru_core_news_md',
     'de': 'de_core_news_md',
     'pl': 'pl_core_news_md',
-    'ukr': 'ukr_core_news_md',
+    'uk': 'uk_core_news_md',
     'zh': 'zh_core_news_md',
     'fr': 'fr_core_news_md',
     'es': 'es_core_news_md',
     'ro': 'ro_core_news_md',
+    'it': 'it_core_news_md',
     'default': 'xx_ent_wiki_sm'
 }
 
