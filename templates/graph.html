@@ -203,10 +203,38 @@
             display: none;
         }
 
+        #nodeTypeFilter{
+            position: absolute;
+            top: 5.6rem;
+            display: flex;
+            flex-direction: column;
+            z-index: 10001;
+            margin: 0.42rem;
+            right: 0;
+            max-width: 7rem;
+        }
     </style>
     <script src="static/js/force-graph.js"></script>
 {% endblock %}
 {% block content %}
+    <!--
+    <div id="nodeTypeFilter">
+    <select onchange="filterNodes(this.value)">
+            <option value="">Select Filter</option>
+            <option value="page+author">Authors</option>
+            <option value="page+person">Persons</option>
+            <option value="page+location">Locations</option>
+            <option value="page+organization">Organizations</option>
+            <option value="page+norp">NORPS</option>
+            <option value="page+custom_meta">Custom</option>
+            <option value="page">Pages</option>
+            <option value="page+category">Categories</option>
+            <option value="page+tag">Tags</option>
+            <option value="page+keyword">Keywords</option>
+            <option value="all">All</option>
+    </select>
+    -->
+    </div>
     <div id="graph-container">
         Loading graph data...
     </div>
@@ -231,9 +259,6 @@
                 <input type="range" id="locationSlider" min="0" max="2.1" value="0.42" step="0.01" aria-label="Location Size">
                 <label for="organizationSlider">Organization size: </label>
                 <input type="range" id="organizationSlider" min="0" max="7.0" value="0.42" step="0.01" aria-label="Organization Size">
-                <label for="numConnectionsThresholdSlider">Number of connections threshold</label>
-                <input type="range" id="numConnectionsThresholdSlider" min="0" max="7.0" value="0.42" step="0.01" aria-label="Number of connections threshold">
-
                 <label for="personSlider">Person size: </label>
                 <input type="range" id="personSlider" min="0" max="2.1" value="0.42" step="0.01" aria-label="Person Size">
                 <label for="customMetaSlider">Custom meta size: </label>
@@ -247,13 +272,15 @@
                 <button onclick="filterNodes('page+person');">Persons</button>
                 <button onclick="filterNodes('page+location');">Locations</button>
                 <button onclick="filterNodes('page+organization');">Organizations</button>
-                <button onclick="filterNodes('page+norp');">Nationalities or religious or political groups</button>
-                <button onclick="filterNodes('page+custom_meta');">Custom Meta</button>
+                <button onclick="filterNodes('page+norp');">NORPS</button>
+                <button onclick="filterNodes('page+custom_meta');">Custom</button>
                 <button onclick="filterNodes('page');">Pages</button>
                 <button onclick="filterNodes('page+category');">Categories</button>
                 <button onclick="filterNodes('page+tag');">Tags</button>
                 <button onclick="filterNodes('page+keyword');">Keywords</button>
                 <button onclick="filterNodes('all');">All</button>
+                <label for="numConnectionsThresholdSlider">Number of connections threshold</label>
+                <input type="range" id="numConnectionsThresholdSlider" min="0" max="77" value="7" step="1" aria-label="Number of connections threshold">
                 {# Graph search filtering #}
                 <section id="graphSearchFilterContainer" aria-label="Search graph nodes" class="mb-3">
                     <label for="graphSearchInput">Search Graph</label>
@@ -824,47 +851,6 @@
             };
         }
 
-        // Function to filter nodes based on type or number of connections
-        window.filterNodes = function(filterType) {
-            const visibleNodes = new Set();
-            let dataToDisplay = { nodes: [], links: [] };
-
-            currentFilterType = filterType; // Update the global filter type
-
-            if (filterType === 'all') {
-                dataToDisplay = originalGraphData;
-            } else {
-                const typesToShow = filterType.split('+');
-
-                // Add directly visible nodes based on filter type.
-                originalGraphData.nodes.forEach(node => {
-                    if (typesToShow.includes(node.type)) {
-                        if(node.numConnections > numConnectionsThreshold)
-                        {
-                            visibleNodes.add(node.id);
-                        }
-                    }
-
-                });
-
-                // Filter links to include only those whose source and target are both visible nodes
-                const filteredLinks = originalGraphData.links.filter(link => {
-                    let sourceId = (typeof link.source === 'object') ? link.source.id : link.source;
-                    let targetId = (typeof link.target === 'object') ? link.target.id : link.target;
-                    return visibleNodes.has(sourceId) && visibleNodes.has(targetId);
-                });
-
-                // Prepare the filtered data for nodes and links.
-                dataToDisplay = {
-                    nodes: originalGraphData.nodes.filter(node => visibleNodes.has(node.id)),
-                    links: filteredLinks
-                };
-            }
-
-            // Apply any active search term on top of the type filter
-            applySearchFilter(dataToDisplay, graphSearchInput.value.toLowerCase());
-        };
-
         // Apply the searchfilter
         function applySearchFilter(graphData, searchTerm) {
             let filteredNodes = graphData.nodes;
@@ -946,6 +932,7 @@
                     }
                 });
 
+            // ToDo: Use force
             // GraphInstance.d3Force('charge', forceManyBody()
             //     .strength(node => chargeStrength * Math.sqrt(node.size || 1)) // Repulsion proportional to connections
             //     .distanceMin(chargeDistanceMin)
@@ -984,7 +971,6 @@
                     graphData = await cache.json();
                 }
 
-
                 // Pre-process nodes to calculate connection counts
                 calculateNodeConnections(graphData.nodes, graphData.links);
                 // Store the original graph data globally
@@ -995,6 +981,67 @@
 
                 // Hide loading indicator
                 if (loadingDiv) loadingDiv.style.display = 'none';
+
+                // Function to filter nodes based on type or number of connections
+                window.filterNodes = function(filterType) {
+                    const visibleNodes = new Set();
+                    let dataToDisplay = { nodes: [], links: [] };
+
+                    currentFilterType = filterType; // Update the global filter type
+
+                    if (filterType === 'all') {
+
+                        // ToDo: Make this less redundant
+                        originalGraphData.nodes.forEach(node => {
+                                if(node.numConnections > numConnectionsThreshold)
+                                {
+                                    visibleNodes.add(node.id);
+                                }
+                        });
+
+                        // Filter links to include only those whose source and target are both visible nodes
+                        const filteredLinks = originalGraphData.links.filter(link => {
+                            let sourceId = (typeof link.source === 'object') ? link.source.id : link.source;
+                            let targetId = (typeof link.target === 'object') ? link.target.id : link.target;
+                            return visibleNodes.has(sourceId) && visibleNodes.has(targetId);
+                        });
+
+                        // Prepare the filtered data for nodes and links.
+                        dataToDisplay = {
+                            nodes: originalGraphData.nodes.filter(node => visibleNodes.has(node.id)),
+                            links: filteredLinks
+                        };
+                    } else {
+                        const typesToShow = filterType.split('+');
+
+                        // Add directly visible nodes based on filter type.
+                        originalGraphData.nodes.forEach(node => {
+                            if (typesToShow.includes(node.type)) {
+                                if(node.numConnections > numConnectionsThreshold)
+                                {
+                                    visibleNodes.add(node.id);
+                                }
+                            }
+
+                        });
+
+                        // Filter links to include only those whose source and target are both visible nodes
+                        const filteredLinks = originalGraphData.links.filter(link => {
+                            let sourceId = (typeof link.source === 'object') ? link.source.id : link.source;
+                            let targetId = (typeof link.target === 'object') ? link.target.id : link.target;
+                            return visibleNodes.has(sourceId) && visibleNodes.has(targetId);
+                        });
+
+                        // Prepare the filtered data for nodes and links.
+                        dataToDisplay = {
+                            nodes: originalGraphData.nodes.filter(node => visibleNodes.has(node.id)),
+                            links: filteredLinks
+                        };
+                    }
+
+                    // Apply any active search term on top of the type filter
+                    applySearchFilter(dataToDisplay, graphSearchInput.value.toLowerCase());
+                };
 
                 // Sliders
                 const pageSizeSilder = document.getElementById('pageSizeSilder');
@@ -1019,6 +1066,8 @@
 
                 numConnectionsThresholdSlider.addEventListener('input', function() {
                     numConnectionsThreshold = parseFloat(this.value);
+                    console.log(numConnectionsThreshold);
+                    filterNodes(currentFilterType);
                     GraphInstance.d3ReheatSimulation(1);
                 });
 

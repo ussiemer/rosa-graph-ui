@@ -9,8 +9,5 @@ venv/*
 log/
 *.env
 *.kate-swp
-.index.html.kate-swp
-.app.py.kate-swp
 static/cache/*
 app.log
-.README.md,kate-swp
