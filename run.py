@@ -295,10 +295,8 @@ def process_content_item(item, item_type):
             -
 
     '''
-
     node_id = item['title']
     node_path = item.get('path', '')
-
 
     if node_id not in nodes:
         nodes[node_id] = {

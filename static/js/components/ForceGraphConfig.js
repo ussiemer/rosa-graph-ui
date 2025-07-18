@@ -1,0 +1,130 @@
+// static/js/components/ForceGraphConfig.js
+import { EMOJI_MAP, DEFAULT_TEXT_FONT_SIZE_MULTIPLIER, DEFAULT_LINK_WIDTH,
+         DEFAULT_ALPHA_DECAY, DEFAULT_VELOCITY_DECAY, DEFAULT_COOLDOWN_TIME,
+         NODE_PADDING_FACTOR, NODE_RADIUS_FACTOR } from '../utils/constants.js';
+import { calculateNodeDisplaySize } from '../utils/helpers.js';
+import InfoPanel from './InfoPanel.js';
+
+class ForceGraphConfig {
+    constructor(graphContainer, typeSizeMultipliers, graphInstanceRef) {
+        this.graphContainer = graphContainer;
+        this.typeSizeMultipliers = typeSizeMultipliers;
+        this.graphInstanceRef = graphInstanceRef; // To hold the actual ForceGraph instance
+
+        // D3 Forces (if you decide to use them explicitly, currently commented out in main)
+        // this.forceCollide = forceCollide;
+        // this.forceManyBody = forceManyBody;
+        // this.forceLink = forceLink;
+        // this.forceX = forceX;
+        // this.forceY = forceY;
+        // this.forceCenter = forceCenter;
+        // this.simulation = simulation;
+    }
+
+    /**
+     * Initializes the ForceGraph instance with common configurations.
+     * @param {Object} graphData - The initial graph data (nodes and links).
+     * @returns {Object} The ForceGraph instance.
+     */
+    init(graphData) {
+        const GraphInstance = ForceGraph()(this.graphContainer)
+            .graphData(graphData)
+            .zoom(0.777, 42) // Using magic numbers here, consider making these configurable
+            .nodeLabel(node => `<h2 style="color:var(--primary, #007bff);">${EMOJI_MAP[node.type] || ''} ${node.name}</h2><p>Connections: ${node.numConnections}</p>`)
+            .nodeCanvasObject(this.drawNodeCanvasObject.bind(this))
+            .nodePointerAreaPaint(this.paintNodePointerArea.bind(this))
+            .linkWidth(DEFAULT_LINK_WIDTH)
+            .linkColor('type')
+            .linkAutoColorBy('type')
+            .d3AlphaDecay(DEFAULT_ALPHA_DECAY)
+            .d3VelocityDecay(DEFAULT_VELOCITY_DECAY)
+            .cooldownTime(DEFAULT_COOLDOWN_TIME)
+            .onBackgroundClick(() => {
+                InfoPanel.hide(); // Close the info panel
+                // Additional actions on background click if needed, e.g., close settings panel
+            })
+            .onNodeClick(node => InfoPanel.update(node))
+            .onNodeHover(node => {
+                this.graphContainer.style.cursor = node ? 'pointer' : null;
+            })
+            .onLinkClick(link => {
+                if (link) {
+                    console.log(link); // Or handle link click in InfoPanel if you want
+                }
+            });
+
+        // Store the instance in the reference
+        this.graphInstanceRef.current = GraphInstance;
+
+        // Apply D3 Forces (if uncommented)
+        // GraphInstance.d3Force('charge', this.forceManyBody()
+        //     .strength(node => chargeStrength * Math.sqrt(node.size || 1))
+        //     .distanceMin(chargeDistanceMin)
+        //     .distanceMax(chargeDistanceMax)
+        // );
+        // GraphInstance.d3Force('link', this.forceLink()
+        //     .distance(link => link.type === 'post' ? catgoryLinkDistanceMultiplier : linkDistanceMultiplier)
+        //     .strength(linkStrength)
+        // );
+        // GraphInstance.d3Force('collide', this.forceCollide(node => node.size || 5));
+
+        return GraphInstance;
+    }
+
+    /**
+     * Draws a node on the canvas, including background and text.
+     * @param {Object} node - The node object.
+     * @param {CanvasRenderingContext2D} ctx - The canvas rendering context.
+     * @param {number} globalScale - The current zoom level.
+     */
+    drawNodeCanvasObject(node, ctx, globalScale) {
+        const emoji = EMOJI_MAP[node.type] || EMOJI_MAP['default'];
+        const labelText = `${emoji}`; // Include node name here for label
+
+        const baseNodeSize = calculateNodeDisplaySize(node, this.typeSizeMultipliers);
+        let fontSize = baseNodeSize / globalScale;
+        fontSize = fontSize * DEFAULT_TEXT_FONT_SIZE_MULTIPLIER;
+
+        ctx.font = `${fontSize}px Sans-Serif`;
+
+        const textWidth = ctx.measureText(labelText).width;
+        const padding = fontSize * NODE_PADDING_FACTOR;
+        const bckgDimensions = [textWidth + padding, fontSize + padding];
+        const radius = baseNodeSize * NODE_RADIUS_FACTOR / globalScale;
+
+        // Draw background rectangle (with rounded corners)
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.77)';
+        ctx.beginPath();
+        ctx.roundRect(node.x - bckgDimensions[0] / 2, node.y - bckgDimensions[1] / 2, bckgDimensions[0], bckgDimensions[1], radius);
+        ctx.fill();
+
+        // Draw the text (emoji + name)
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = node.color; // Assuming node.color is set by the graph library or custom logic
+        ctx.fillText(labelText, node.x, node.y);
+
+        // Store dimensions for hit detection
+        node.__bckgDimensions = bckgDimensions;
+        node.__radius = radius;
+    }
+
+    /**
+     * Defines the hit area for nodes.
+     * @param {Object} node - The node object.
+     * @param {string} color - The color to paint the hit area.
+     * @param {CanvasRenderingContext2D} ctx - The canvas rendering context.
+     */
+    paintNodePointerArea(node, color, ctx) {
+        const size = node.__bckgDimensions;
+        const radius = node.__radius;
+        if (size && radius !== undefined) {
+            ctx.fillStyle = color;
+            ctx.beginPath();
+            ctx.roundRect(node.x - size[0] / 2, node.y - size[1] / 2, size[0], size[1], radius);
+            ctx.fill();
+        }
+    }
+}
+
+export default ForceGraphConfig;
