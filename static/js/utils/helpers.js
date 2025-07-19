@@ -79,16 +79,7 @@ export async function toggleSettingsPanel(settingsPanel, settingsToggleBtn) {
     }
 }
 
-export const createMenuItem = (href, textContent) => {
-    const li = document.createElement('li');
-    const button = document.createElement('button');
-    button.textContent = textContent;
-    button.addEventListener('click', () => {
-        window.location.href = href;
-    });
-    li.appendChild(button);
-    return li;
-};
+
 
 export const formatPathSegment = (segment) => {
     return segment

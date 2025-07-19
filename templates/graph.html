@@ -218,23 +218,6 @@
     </style>
 {% endblock %}
 {% block content %}
-    <!--
-    <div id="nodeTypeFilter">
-    <select onchange="filterNodes(this.value)">
-            <option value="">Select Filter</option>
-            <option value="page+author">Authors</option>
-            <option value="page+person">Persons</option>
-            <option value="page+location">Locations</option>
-            <option value="page+organization">Organizations</option>
-            <option value="page+norp">NORPS</option>
-            <option value="page+custom_meta">Custom</option>
-            <option value="page">Pages</option>
-            <option value="page+category">Categories</option>
-            <option value="page+tag">Tags</option>
-            <option value="page+keyword">Keywords</option>
-            <option value="all">All</option>
-    </select>
-    -->
     </div>
     <div id="graph-container">
         Loading graph data...
@@ -300,49 +283,6 @@
         // --- 1. Imports ---
         // ToDo: Remove, rewrite
         //import elementResizeDetectorMaker from './static/js/libs/element-resize-detector.mjs';
-
-        // --- 4. Global Variables (State Management) ---
-        let GraphInstance;
-        let originalGraphData; // Will hold the full, unfiltered graph data (nodes and links)
-        let pageSize = 0.21;
-        let categorySize = 0.07;
-        let tagSize = 0.07;
-        let authorSize = 0.07;
-        let keywordSize = 2.1;
-        let personSize = 2.1;
-        let locationSize = 2.1;
-        let organizationSize = 2.1;
-        let norpSize = 2.1;
-        let timeSize = 0.77;
-        let rosaSize = 5.3;
-        let customMetaSize = 2.1;
-        let textFontSizeMultiplier = 0.35;
-        let linkDistanceMultiplier = 0.42;
-        let catgoryLinkDistanceMultiplier = 0.21;
-        let linkWidth = 0.21;
-        let currentFilterType = 'all'; // Keep track of the current type filter
-        let chargeStrength = -420;
-        let linkStrength = 0.7;
-        let chargeDistanceMin = 1;
-        let chargeDistanceMax = 2100;
-        let velocityDecay = 0.098;
-        let alphaDecay = 0.98;
-        let cooldownTime = 600000;
-        let geoData = [];
-        let graphData = { nodes: [], links: [] };
-        let numConnectionsThreshold = 7;
         let locations = '{{ locations }}';
-
-        // Html escape
-        function escape(htmlStr) {
-            return htmlStr.replace(/&/g, "&amp;")
-                        .replace(/</g, "&lt;")
-                        .replace(/>/g, "&gt;")
-                        .replace(/"/g, "&quot;")
-                        .replace(/'/g, "&#039;");
-        }
-
     </script>
-    <script src="static/js/libs/force-graph.js"></script>
-    <script type="module" src="/static/js/Init.js"></script>
 {% endblock %}

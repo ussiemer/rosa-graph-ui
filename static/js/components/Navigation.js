@@ -1,6 +1,17 @@
 // js/components/Navigation.js
 import { getDOMElements } from '../utils/domElements.js';
-import { createMenuItem, formatPathSegment } from '../utils/helpers.js';
+import { formatPathSegment } from '../utils/helpers.js';
+
+export const createMenuItem = (href, textContent) => {
+        const li = document.createElement('li');
+        const button = document.createElement('button');
+        button.textContent = textContent;
+        button.addEventListener('click', () => {
+            window.location.href = href;
+        });
+        li.appendChild(button);
+        return li;
+};
 
 export class Navigation {
     constructor(navItems) {
@@ -21,17 +32,11 @@ export class Navigation {
 
         const allMenuItems = [];
         const renderedPaths = new Set();
-
-        this.navItems.forEach(item => {
+        console.log(this.navItems);
+        this.navItems[0].forEach(item => {
+            //console.log(item);
             const linkHref = item.path;
-
-            if (!item || !linkHref) {
-                if (item) console.warn('Skipping malformed dynamic navigation item:', item);
-                return;
-            }
-
             const linkText = item.title || formatPathSegment(item.name);
-
             allMenuItems.push({
                 path: linkHref,
                 text: linkText,

@@ -4,14 +4,12 @@ import { DEFAULT_NUM_CONNECTIONS_THRESHOLD } from '../utils/constants.js';
 
 class NodeFilterSearch {
     constructor(graphInstance, originalGraphData) {
-        this.dom = getDOMElements(); // Get all DOM elements
-        this.graphSearchInput = this.dom.graphSearchInput; // Access the specific input element
-
+        this.dom = getDOMElements();
+        this.graphSearchInput = this.dom.graphSearchInput;
         this.graphInstance = graphInstance;
         this.originalGraphData = originalGraphData;
-        this.currentFilterType = 'all'; // Default filter type
+        this.currentFilterType = 'all';
         this.numConnectionsThreshold = DEFAULT_NUM_CONNECTIONS_THRESHOLD;
-
         this.initEventListeners();
     }
 
@@ -49,7 +47,7 @@ class NodeFilterSearch {
      * @param {string} [searchTerm=''] - Optional search term for node names/properties.
      */
     applyFilter(filterType, searchTerm = this.graphSearchInput ? this.graphSearchInput.value.toLowerCase().trim() : '') {
-        this.currentFilterType = filterType; // Update the current filter type
+        this.currentFilterType = filterType;
 
         let filteredNodes = [];
         let filteredLinks = [];
