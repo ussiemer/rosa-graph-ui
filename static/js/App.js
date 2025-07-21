@@ -15,7 +15,6 @@ import { DataService } from './services/DataService.js';
 import { ThemeToggle } from './components/ThemeToggle.js';
 import { Collapsible } from './components/Collapsible.js';
 import { Navigation } from './components/Navigation.js';
-import { Search } from './components/Search.js';
 import { Breadcrumbs } from './components/BreadCrumbs.js';
 import { PageRoll } from './components/PageRoll.js';
 
@@ -165,25 +164,21 @@ export class App {
 
             // Pre-process nodes to calculate connection counts based on links.
             calculateNodeConnections(graphData.nodes, graphData.links);
-            this.originalGraphData = graphData; // Store the full, unfiltered graph data.
+            this.originalGraphData = graphData;
 
             // Fetch other core application data concurrently.
             const textData = await Promise.all([this.dataService.getAllText()]);
-
-            console.log(textData)
-
             this.appData.allText = textData;
 
             // Initialize components that are dependent on having loaded application data.
             new Navigation(this.appData.allText);
             new Breadcrumbs(window.location.pathname);
-            new Search([...this.appData.allText]);
 
              // Handle dynamic page roll loading based on the current URL path.
             const currentPath = window.location.pathname.endsWith('/') ? window.location.pathname.slice(0, -1) : window.location.pathname;
-            const pathSegments = currentPath.split('/').filter(Boolean); // Get non-empty path segments.
+            const pathSegments = currentPath.split('/').filter(Boolean);
 
-            console.log("Raw window.location.pathname:", window.location.pathname);
+            //console.log("Raw window.location.pathname:", window.location.pathname);
 
             // Load a specific page roll.
             // classname: parent_folder_name-page-list
@@ -223,7 +218,6 @@ export class App {
         // Initialize the NodeFilterSearch component, which depends on the graph instance and data.
         this.nodeFilterSearch = new NodeFilterSearch(this.graphInstance, this.originalGraphData);
 
-        // ToDo: Here
         // The HTML uses onclick="filterNodes(...)", so this function MUST be globally accessible.
         window.filterNodes = (filterType) => this.nodeFilterSearch.applyFilter(filterType);
 
@@ -256,21 +250,6 @@ export class App {
 
         // --- Setup Sliders ---
         this.setupGraphSliders();
-
-        // --- Search filtering integration (already handled by NodeFilterSearch, but ensure input is wired) ---
-        if (this.dom.graphSearchInput) {
-            let searchTimeout;
-            this.dom.graphSearchInput.addEventListener('input', (event) => {
-                clearTimeout(searchTimeout);
-                const searchTerm = event.target.value.toLowerCase();
-                searchTimeout = setTimeout(() => {
-                    // NodeFilterSearch.applySearchFilter should handle combining with current type filter
-                    this.nodeFilterSearch.applyFilter(searchTerm);
-                }, 300); // 300ms debounce
-            });
-        } else {
-            console.error('Search input with ID "graphSearchInput" not found.');
-        }
     }
 
     /**
@@ -278,13 +257,6 @@ export class App {
      */
     refreshNodeSizes() {
         if (this.graphInstance && this.graphInstance.nodeCanvasObject) {
-            // Re-render nodes to apply new sizes. This typically means calling
-            // a method that triggers a redraw or re-evaluation of node properties.
-            // ForceGraph does not have a direct `refreshNodeSizes` method.
-            // A common way to force an update is to trigger a simulation tick
-            // or re-assign the nodeCanvasObject (if it's a function).
-            // For now, we'll reheat and assume the nodeCanvasObject
-            // uses the updated `this.nodeTypeSizeMultipliers`.
             this.graphInstance.d3ReheatSimulation(1);
         }
     }
@@ -397,8 +369,7 @@ export class App {
         // Number of Connections Threshold (triggers re-filtering, not just reheat)
         setupSlider('numConnectionsThresholdSlider', (value) => {
             this.nodeFilterSearch.setConnectionThreshold(value);
-            // Re-apply the currently active filter to update visibility based on new threshold
-            this.nodeFilterSearch.applyFilter(this.nodeFilterSearch.getCurrentFilterType()); // Assuming NodeFilterSearch tracks current filter
+            this.nodeFilterSearch.applyFilter(this.nodeFilterSearch.currentFilterType);
         }, false); // Set to false, as the filter application itself should handle updates
     }
 
@@ -464,8 +435,6 @@ export class App {
         if (this.dom.osmMap) {
             if (this.dom.osmMap.style.display === 'none') {
                 this.dom.osmMap.style.display = 'block';
-                // If the MapViewer needs to re-render or resize when visible, trigger it here.
-                // e.g., if (this.mapViewer) this.mapViewer.refreshMap();
             } else {
                 this.dom.osmMap.style.display = 'none';
             }

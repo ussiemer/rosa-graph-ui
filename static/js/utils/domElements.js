@@ -36,5 +36,22 @@ export function getDOMElements() {
         osmToggleButton: document.getElementById('osmToggleButton'),
         // Consolidated map elements: Use a single, clear name for the map container
         osmMap: document.getElementById('map'),
+
+        // Sliders
+        pageSizeSilder: document.getElementById('pageSizeSilder'), // Ensure this ID exists in HTML
+        catgorySizeSilder: document.getElementById('catgorySizeSilder'),
+        tagSizeSilder: document.getElementById('tagSizeSilder'),
+        authorSizeSilder: document.getElementById('authorSizeSilder'),
+        keywordSizeSilder: document.getElementById('keywordSizeSilder'),
+        locationSlider: document.getElementById('locationSlider'),
+        organizationSlider: document.getElementById('organizationSlider'),
+        personSlider: document.getElementById('personSlider'),
+        customMetaSlider: document.getElementById('customMetaSlider'),
+        linkStrengthSlider: document.getElementById('linkStrengthSlider'),
+        velocityDecaySlider: document.getElementById('velocityDecaySlider'),
+        chargeStrengthSlider: document.getElementById('chargeStrengthSlider'),
+        textFontSizeSlider: document.getElementById('textFontSizeSlider'),
+        linkWidthSlider: document.getElementById('linkWidthSlider'),
+        numConnectionsThresholdSlider: document.getElementById('numConnectionsThresholdSlider'),
     };
 }

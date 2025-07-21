@@ -223,10 +223,10 @@
         Loading graph data...
     </div>
     <hr id="graphhr">
-    <div class="graphTools">
-        <div class="collapsible-section">
-            <button id="settingsToggleBtn" aria-label="Graph Settings (G)" accessKey="G">⚙</button>
-            <div id="settingsPanel" class="collapsible-content">
+        <div class="graphTools">
+            <div class="collapsible-section">
+                <button id="settingsToggleBtn" aria-label="Graph Settings (G)" accessKey="G">⚙</button>
+                <div id="settingsPanel" class="collapsible-content">
                 <label for="pageSizeSilder">Page Size: </label>
                 <input type="range" id="pageSizeSilder" min="0.0" max="2.1" value="0.21" step="0.01" aria-label="Page Size">
                 <label for="catgorySizeSilder">Category Size: </label>
@@ -247,42 +247,27 @@
                 <input type="range" id="personSlider" min="0" max="2.1" value="0.42" step="0.01" aria-label="Person Size">
                 <label for="customMetaSlider">Custom meta size: </label>
                 <input type="range" id="customMetaSlider" min="0" max="2.1" value="0.42" step="0.01" aria-label="Custom meta Size">
-                <label for="chargeStrengthSlider">Repulsion Strength:</label><input type="range" id="chargeStrengthSlider" min="-1000" max="0" value="-420" step="10">
-                <label for="linkStrengthSlider">Link Strength:</label><input type="range" id="linkStrengthSlider" min="0" max="1" value="0.5" step="0.01">
-                <label for="velocityDecaySlider">Velocity Decay:</label><input type="range" id="velocityDecaySlider" min="-2" max="2" value="0.98" step="0.001">
                 <label for="textFontSizeSlider">Text Size: </label>
                 <input type="range" id="textFontSizeSlider" min="0.0" max="2.1" value="0.35" step="0.01" aria-label="Text Size">
-                <button onclick="filterNodes('page+author');">Authors</button>
-                <button onclick="filterNodes('page+person');">Persons</button>
-                <button onclick="filterNodes('page+location');">Locations</button>
-                <button onclick="filterNodes('page+organization');">Organizations</button>
-                <button onclick="filterNodes('page+norp');">NORPS</button>
-                <button onclick="filterNodes('page+custom_meta');">Custom</button>
-                <button onclick="filterNodes('page');">Pages</button>
-                <button onclick="filterNodes('page+category');">Categories</button>
-                <button onclick="filterNodes('page+tag');">Tags</button>
-                <button onclick="filterNodes('page+keyword');">Keywords</button>
-                <button onclick="filterNodes('all');">All</button>
+
+                <button class="filter-btn" data-filter-type="page+author">Authors</button>
+                <button class="filter-btn" data-filter-type="page+person">Persons</button>
+                <button class="filter-btn" data-filter-type="page+location">Locations</button>
+                <button class="filter-btn" data-filter-type="page+organization">Organizations</button>
+                <button class="filter-btn" data-filter-type="page+norp">NORPS</button>
+                <button class="filter-btn" data-filter-type="page+custom_meta">Custom</button>
+                <button class="filter-btn" data-filter-type="page">Pages</button>
+                <button class="filter-btn" data-filter-type="page+category">Categories</button>
+                <button class="filter-btn" data-filter-type="page+tag">Tags</button>
+                <button class="filter-btn" data-filter-type="page+keyword">Keywords</button>
+                <button class="filter-btn" data-filter-type="all">All</button>
+
                 <label for="numConnectionsThresholdSlider">Number of connections threshold</label>
                 <input type="range" id="numConnectionsThresholdSlider" min="0" max="77" value="7" step="1" aria-label="Number of connections threshold">
-                {# Graph search filtering #}
-                <section id="graphSearchFilterContainer" aria-label="Search graph nodes" class="mb-3">
-                    <label for="graphSearchInput">Search Graph</label>
-                    <input type="text" id="graphSearchInput" class="form-control" placeholder="Search nodes (e.g., post title, tag, category)">
-                </section>
-                {# Fulltextsearch #}
-                <div class="search-container" role="search">
-                    <label for="searchInput" class="sr-only">Search all text</label>
-                    <input type="text" id="searchInput" placeholder="Search all text" aria-controls="searchResults" aria-autocomplete="list" accessKey="S">
-                    <div id="searchResults" role="listbox"></div>
-                </div>
             </div>
         </div>
     </div>
     <script type="module">
-        // --- 1. Imports ---
-        // ToDo: Remove, rewrite
-        //import elementResizeDetectorMaker from './static/js/libs/element-resize-detector.mjs';
         let locations = '{{ locations }}';
     </script>
 {% endblock %}
