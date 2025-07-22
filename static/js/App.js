@@ -190,7 +190,6 @@ export class App {
                 const parentFolderName = pathSegments[0];
                 const pageRollElement = document.getElementById(`${parentFolderName}-page-list`);
                 if (pageRollElement) {
-                    console.log(pageRollElement);
                     const title = parentFolderName.charAt(0).toUpperCase() + parentFolderName.slice(1);
                     new PageRoll(pageRollElement, this.appData.allText, parentFolderName, title);
                 }
@@ -325,6 +324,7 @@ export class App {
         setupSlider('keywordSizeSilder', (value) => this.nodeTypeSizeMultipliers.keywordSize = value);
         setupSlider('locationSlider', (value) => this.nodeTypeSizeMultipliers.locationSize = value);
         setupSlider('organizationSlider', (value) => this.nodeTypeSizeMultipliers.organizationSize = value);
+        setupSlider('norpSlider', (value) => this.nodeTypeSizeMultipliers.norpSize = value);
         setupSlider('personSlider', (value) => this.nodeTypeSizeMultipliers.personSize = value);
         setupSlider('customMetaSlider', (value) => this.nodeTypeSizeMultipliers.customMetaSize = value);
 

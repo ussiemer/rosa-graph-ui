@@ -23,6 +23,7 @@ class NodeFilterSearch {
         this.linkWidthSlider = this.dom.linkWidthSlider;
         this.locationSlider = this.dom.locationSlider;
         this.organizationSlider = this.dom.organizationSlider;
+        this.norpSlider = this.dom.norpSlider;
         this.personSlider = this.dom.personSlider;
         this.customMetaSlider = this.dom.customMetaSlider;
         this.chargeStrengthSlider = this.dom.chargeStrengthSlider;
@@ -68,19 +69,13 @@ class NodeFilterSearch {
         this.addSliderListener(this.keywordSizeSlider, this.handleNodeSizeChange.bind(this, 'keyword'));
         this.addSliderListener(this.locationSlider, this.handleNodeSizeChange.bind(this, 'location'));
         this.addSliderListener(this.organizationSlider, this.handleNodeSizeChange.bind(this, 'organization'));
+        this.addSliderListener(this.norpSlider,
+        this.handleNodeSizeChange.bind(this, 'norp'));
         this.addSliderListener(this.personSlider, this.handleNodeSizeChange.bind(this, 'person'));
         this.addSliderListener(this.customMetaSlider, this.handleNodeSizeChange.bind(this, 'custom_meta')); // Assuming 'custom_meta' is the type
 
         // Link width slider
         this.addSliderListener(this.linkWidthSlider, this.handleLinkWidthChange.bind(this));
-
-        // Force simulation sliders
-        this.addSliderListener(this.chargeStrengthSlider, this.handleChargeStrengthChange.bind(this));
-        this.addSliderListener(this.linkStrengthSlider, this.handleLinkStrengthChange.bind(this));
-        this.addSliderListener(this.velocityDecaySlider, this.handleVelocityDecayChange.bind(this));
-
-        // Text font size slider
-        this.addSliderListener(this.textFontSizeSlider, this.handleTextFontSizeChange.bind(this));
     }
 
     /**
@@ -155,69 +150,6 @@ class NodeFilterSearch {
     }
 
     /**
-     * Handles changes to the charge strength slider.
-     * Directly affects the D3 force simulation's 'charge' force.
-     * @param {Event} event - The input event.
-     */
-    handleChargeStrengthChange(event) {
-        const value = parseFloat(event.target.value);
-        console.log(`Charge strength changed to: ${value}`);
-        if (this.graphInstance.d3Force) {
-            this.graphInstance.d3Force('charge').strength(value);
-            this.graphInstance.d3ReheatSimulation();
-        } else {
-            console.warn("Graph instance does not expose 'd3Force' for charge strength control.");
-        }
-    }
-
-    /**
-     * Handles changes to the link strength slider.
-     * Directly affects the D3 force simulation's 'link' force.
-     * @param {Event} event - The input event.
-     */
-    handleLinkStrengthChange(event) {
-        const value = parseFloat(event.target.value);
-        console.log(`Link strength changed to: ${value}`);
-        if (this.graphInstance.d3Force) {
-            this.graphInstance.d3Force('link').strength(value);
-            this.graphInstance.d3ReheatSimulation();
-        } else {
-            console.warn("Graph instance does not expose 'd3Force' for link strength control.");
-        }
-    }
-
-    /**
-     * Handles changes to the velocity decay slider.
-     * Directly affects the D3 force simulation's velocity decay.
-     * @param {Event} event - The input event.
-     */
-    handleVelocityDecayChange(event) {
-        const value = parseFloat(event.target.value);
-        console.log(`Velocity decay changed to: ${value}`);
-        if (this.graphInstance.d3Simulation) {
-            this.graphInstance.d3Simulation().velocityDecay(value);
-            this.graphInstance.d3ReheatSimulation();
-        } else {
-            console.warn("Graph instance does not expose 'd3Simulation' for velocity decay control.");
-        }
-    }
-
-    /**
-     * Handles changes to the text font size slider.
-     * This method assumes `graphInstance` has a `setTextFontSize(value)` method.
-     * @param {Event} event - The input event.
-     */
-    handleTextFontSizeChange(event) {
-        const value = parseFloat(event.target.value);
-        console.log(`Text font size changed to: ${value}`);
-        if (this.graphInstance.setTextFontSize) {
-            this.graphInstance.setTextFontSize(value);
-        } else {
-            console.warn("Graph instance does not have a 'setTextFontSize' method.");
-        }
-    }
-
-    /**
      * Applies search and/or type filters to the graph data.
      * @param {string} filterType - The type of filter to apply ('all', 'page', 'category', etc.).
      * @param {string} [searchTerm=''] - Optional search term for node names/properties.
@@ -266,7 +198,7 @@ class NodeFilterSearch {
 
                 return nameMatch || typeMatch || tagsMatch || categoriesMatch || keywordsMatch || descriptionMatch || authorMatch || languageMatch || contentMatch;
             });
-            console.log(tempSearchFilteredNodes);
+            //console.log(tempSearchFilteredNodes);
             nodesToProcess = tempSearchFilteredNodes;
         }
 

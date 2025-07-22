@@ -44,6 +44,7 @@ export function getDOMElements() {
         keywordSizeSilder: document.getElementById('keywordSizeSilder'),
         locationSlider: document.getElementById('locationSlider'),
         organizationSlider: document.getElementById('organizationSlider'),
+        norpSlider: document.getElementById('norpSlider'),
         personSlider: document.getElementById('personSlider'),
         customMetaSlider: document.getElementById('customMetaSlider'),
         linkWidthSlider: document.getElementById('linkWidthSlider'),
