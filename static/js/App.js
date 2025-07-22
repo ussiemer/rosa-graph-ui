@@ -64,6 +64,7 @@ export class App {
         this.graphInstanceRef = { current: null };
 
         // Data for other application components (e.g., search, navigation)
+        // ToDo: Add graph-data
         this.appData = {
             allText: [],
         };

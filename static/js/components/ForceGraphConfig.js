@@ -9,7 +9,7 @@ class ForceGraphConfig {
     constructor(graphContainer, typeSizeMultipliers, graphInstanceRef) {
         this.graphContainer = graphContainer;
         this.typeSizeMultipliers = typeSizeMultipliers;
-        this.graphInstanceRef = graphInstanceRef; // To hold the actual ForceGraph instance
+        this.graphInstanceRef = graphInstanceRef;
 
         // D3 Forces (if you decide to use them explicitly, currently commented out in main)
         // this.forceCollide = forceCollide;
@@ -40,8 +40,7 @@ class ForceGraphConfig {
             .d3VelocityDecay(DEFAULT_VELOCITY_DECAY)
             .cooldownTime(DEFAULT_COOLDOWN_TIME)
             .onBackgroundClick(() => {
-                InfoPanel.hide(); // Close the info panel
-                // Additional actions on background click if needed, e.g., close settings panel
+                InfoPanel.hide();
             })
             .onNodeClick(node => InfoPanel.update(node))
             .onNodeHover(node => {
@@ -49,7 +48,7 @@ class ForceGraphConfig {
             })
             .onLinkClick(link => {
                 if (link) {
-                    console.log(link); // Or handle link click in InfoPanel if you want
+                    console.log(link);
                 }
             });
 
@@ -101,7 +100,7 @@ class ForceGraphConfig {
         // Draw the text (emoji + name)
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillStyle = node.color; // Assuming node.color is set by the graph library or custom logic
+        ctx.fillStyle = node.color;
         ctx.fillText(labelText, node.x, node.y);
 
         // Store dimensions for hit detection

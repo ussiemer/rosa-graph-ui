@@ -5,11 +5,13 @@ import { DEFAULT_NUM_CONNECTIONS_THRESHOLD } from '../utils/constants.js';
 class NodeFilterSearch {
     constructor(graphInstance, originalGraphData) {
         this.dom = getDOMElements();
-        // Removed: this.graphSearchInput = this.dom.graphSearchInput;
         this.graphInstance = graphInstance;
         this.originalGraphData = originalGraphData;
         this.currentFilterType = 'all'; // Default filter type
         this.numConnectionsThreshold = DEFAULT_NUM_CONNECTIONS_THRESHOLD;
+
+        // Search
+        this.graphSearchInput = this.dom.graphSearchInput;
         this.currentSearchTerm = ''; // New: To store the current search term
 
         // Initialize all slider properties using this.dom
@@ -37,7 +39,13 @@ class NodeFilterSearch {
      * The search input listener will be handled externally (e.g., in Search.js or App.js).
      */
     initEventListeners() {
-        // Removed: Search input event listener is now handled by Search.js
+
+        // Add event listener for graph search
+        if (this.graphSearchInput) { // Sicherstellen, dass das Element existiert
+            this.graphSearchInput.addEventListener('input', this.handleSearchInput.bind(this)); // <-- Diese Zeile wieder aktivieren
+        } else {
+            console.warn("NodeFilterSearch: Search input element 'graphSearchInput' not found.");
+        }
 
         // Add event listeners for type filter buttons (using the 'filter-btn' class)
         document.querySelectorAll('.filter-btn').forEach(button => {
@@ -73,6 +81,16 @@ class NodeFilterSearch {
 
         // Text font size slider
         this.addSliderListener(this.textFontSizeSlider, this.handleTextFontSizeChange.bind(this));
+    }
+
+    /**
+     * Handles input changes in the search field.
+     * Applies both the current type filter and the search term.
+     * @param {Event} event - The input event.
+     */
+    handleSearchInput(event) {
+        const searchTerm = event.target.value.toLowerCase().trim();
+        this.applyFilter(this.currentFilterType, searchTerm);
     }
 
     /**

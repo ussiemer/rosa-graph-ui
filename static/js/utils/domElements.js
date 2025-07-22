@@ -11,9 +11,8 @@ export function getDOMElements() {
         breadcrumbsContainer: document.getElementById('breadcrumbs-container'),
         collapsibleDivContainer: document.getElementById('collapsible-container'),
         collapsibleToggleInput: document.getElementById('toggleCollapsible'),
-        searchInput: document.getElementById('searchInput'),
-        searchResultsContainer: document.getElementById('searchResults'),
 
+        // Page roll
         servicesPageRoll: document.getElementById('service-text-list'),
 
         header: document.querySelector('header'),
@@ -37,7 +36,7 @@ export function getDOMElements() {
         // Consolidated map elements: Use a single, clear name for the map container
         osmMap: document.getElementById('map'),
 
-        // Sliders
+        // --- Sliders ---
         pageSizeSilder: document.getElementById('pageSizeSilder'), // Ensure this ID exists in HTML
         catgorySizeSilder: document.getElementById('catgorySizeSilder'),
         tagSizeSilder: document.getElementById('tagSizeSilder'),
@@ -47,10 +46,6 @@ export function getDOMElements() {
         organizationSlider: document.getElementById('organizationSlider'),
         personSlider: document.getElementById('personSlider'),
         customMetaSlider: document.getElementById('customMetaSlider'),
-        linkStrengthSlider: document.getElementById('linkStrengthSlider'),
-        velocityDecaySlider: document.getElementById('velocityDecaySlider'),
-        chargeStrengthSlider: document.getElementById('chargeStrengthSlider'),
-        textFontSizeSlider: document.getElementById('textFontSizeSlider'),
         linkWidthSlider: document.getElementById('linkWidthSlider'),
         numConnectionsThresholdSlider: document.getElementById('numConnectionsThresholdSlider'),
     };
