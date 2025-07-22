@@ -4,12 +4,14 @@ import { EMOJI_MAP, DEFAULT_TEXT_FONT_SIZE_MULTIPLIER, DEFAULT_LINK_WIDTH,
          NODE_PADDING_FACTOR, NODE_RADIUS_FACTOR } from '../utils/constants.js';
 import { calculateNodeDisplaySize } from '../utils/helpers.js';
 import InfoPanel from './InfoPanel.js';
+import elementResizeDetector from "../libs/element-resize-detector.mjs"
 
 class ForceGraphConfig {
     constructor(graphContainer, typeSizeMultipliers, graphInstanceRef) {
         this.graphContainer = graphContainer;
         this.typeSizeMultipliers = typeSizeMultipliers;
         this.graphInstanceRef = graphInstanceRef;
+        this.erd = elementResizeDetector({ strategy: 'scroll' });
 
         // D3 Forces (if you decide to use them explicitly, currently commented out in main)
         // this.forceCollide = forceCollide;
@@ -66,6 +68,13 @@ class ForceGraphConfig {
         //     .strength(linkStrength)
         // );
         // GraphInstance.d3Force('collide', this.forceCollide(node => node.size || 5));
+
+        this.erd.listenTo(this.graphContainer, el => {
+            GraphInstance.width(el.offsetWidth);
+            GraphInstance.height(el.offsetHeight);
+
+            GraphInstance.centerAt(0, 0, 1000); // Example
+        });
 
         return GraphInstance;
     }
