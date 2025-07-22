@@ -41,8 +41,8 @@ class NodeFilterSearch {
     initEventListeners() {
 
         // Add event listener for graph search
-        if (this.graphSearchInput) { // Sicherstellen, dass das Element existiert
-            this.graphSearchInput.addEventListener('input', this.handleSearchInput.bind(this)); // <-- Diese Zeile wieder aktivieren
+        if (this.graphSearchInput) {
+            this.graphSearchInput.addEventListener('input', this.handleSearchInput.bind(this));
         } else {
             console.warn("NodeFilterSearch: Search input element 'graphSearchInput' not found.");
         }
@@ -246,16 +246,23 @@ class NodeFilterSearch {
         // 3. Apply Search Term Filter
         if (searchTerm) {
             console.log("Applying search term:", searchTerm);
+            // Convert the search term to lowercase once
+            const lowerCaseSearchTerm = searchTerm.toLowerCase();
+
             const tempSearchFilteredNodes = nodesToProcess.filter(node => {
-                const nameMatch = node.name && node.name.includes(searchTerm);
-                const typeMatch = node.type && node.type.includes(searchTerm);
-                const tagsMatch = Array.isArray(node.tags) && node.tags.some(tag => tag.includes(searchTerm));
-                const categoriesMatch = Array.isArray(node.categories) && node.categories.some(cat => cat.includes(searchTerm));
-                const keywordsMatch = Array.isArray(node.keywords) && node.keywords.some(kw => kw.includes(searchTerm));
-                const descriptionMatch = node.description && node.description.includes(searchTerm);
-                const authorMatch = node.author && node.author.includes(searchTerm);
-                const languageMatch = node.language && node.language.includes(searchTerm);
-                const contentMatch = node.content && node.content.includes(searchTerm);
+                // Convert each node property to lowercase before checking for inclusion
+                const nameMatch = node.name && node.name.toLowerCase().includes(lowerCaseSearchTerm);
+                const typeMatch = node.type && node.type.toLowerCase().includes(lowerCaseSearchTerm);
+
+                // For arrays (tags, categories, keywords), iterate and convert each item
+                const tagsMatch = Array.isArray(node.tags) && node.tags.some(tag => tag.toLowerCase().includes(lowerCaseSearchTerm));
+                const categoriesMatch = Array.isArray(node.categories) && node.categories.some(cat => cat.toLowerCase().includes(lowerCaseSearchTerm));
+                const keywordsMatch = Array.isArray(node.keywords) && node.keywords.some(kw => kw.toLowerCase().includes(lowerCaseSearchTerm));
+
+                const descriptionMatch = node.description && node.description.toLowerCase().includes(lowerCaseSearchTerm);
+                const authorMatch = node.author && node.author.toLowerCase().includes(lowerCaseSearchTerm);
+                const languageMatch = node.language && node.language.toLowerCase().includes(lowerCaseSearchTerm);
+                const contentMatch = node.content && node.content.toLowerCase().includes(lowerCaseSearchTerm);
 
                 return nameMatch || typeMatch || tagsMatch || categoriesMatch || keywordsMatch || descriptionMatch || authorMatch || languageMatch || contentMatch;
             });
