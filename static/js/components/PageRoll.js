@@ -9,7 +9,7 @@ export class PageRoll {
      */
     constructor(targetElement, allTextData, parentFolderName, title = 'items') {
         this.targetElement = targetElement;
-        this.allTextData = allTextData;
+        this.allTextData = allTextData[0];
         this.parentFolderName = parentFolderName;
         this.title = title;
         this.loadPageRoll();
@@ -21,8 +21,9 @@ export class PageRoll {
         }
 
         try {
+            console.log(this.allTextData);
             const filteredText = this.allTextData.filter(page =>
-                page.parent_folder === this.parentFolderName && page.name !== 'index'
+                page.parent_folder === this.parentFolderName
             ).sort((a, b) => a.title.localeCompare(b.title));
 
             if (filteredText.length > 0) {

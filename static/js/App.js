@@ -181,12 +181,11 @@ export class App {
              // Handle dynamic page roll loading based on the current URL path.
             const currentPath = window.location.pathname.endsWith('/') ? window.location.pathname.slice(0, -1) : window.location.pathname;
             const pathSegments = currentPath.split('/').filter(Boolean);
-
-            //console.log("Raw window.location.pathname:", window.location.pathname);
+            console.log('Current Path:', currentPath, 'Path Segments:', pathSegments);
 
             // Load a specific page roll.
             // classname: parent_folder_name-page-list
-            if (pathSegments.length === 1 && currentPath.endsWith('/')) {
+            if (pathSegments.length === 1) {
                 const parentFolderName = pathSegments[0];
                 const pageRollElement = document.getElementById(`${parentFolderName}-page-list`);
                 if (pageRollElement) {

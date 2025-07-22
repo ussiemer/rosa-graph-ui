@@ -32,7 +32,7 @@ export class Navigation {
 
         const allMenuItems = [];
         const renderedPaths = new Set();
-        console.log(this.navItems);
+        //console.log(this.navItems);
         this.navItems[0].forEach(item => {
             //console.log(item);
             const linkHref = item.path;
