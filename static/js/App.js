@@ -72,6 +72,9 @@ export class App {
         // Collapsibles
         this.collapsibleManagers = {};
 
+        // OSM Locations
+        this.locations = [];
+
         // Immediately start the initialization process when an App instance is created.
         this.init();
     }
@@ -225,10 +228,6 @@ export class App {
         // Apply an initial filter to the graph (e.g., show all nodes above a certain threshold).
         this.nodeFilterSearch.applyFilter('all');
 
-        // Initialize the MapViewer. Note: `window.locations` is assumed to be available globally
-        // from your server-side template (Jinja2). In a pure client-side app, you'd fetch this.
-        //MapViewer.init(window.locations, InfoPanel.update.bind(InfoPanel));
-
         // Attach event listeners for graph-specific UI controls that are NOT handled by inline onclick.
         // Fullscreen Toggle
         if (this.dom.fullscreenToggleBtn) {
@@ -248,6 +247,10 @@ export class App {
             // This listener is redundant if Collapsible handles it, but ensures direct toggle helper works.
             this.dom.settingsToggleBtn.addEventListener('click', () => toggleSettingsPanel(this.dom.settingsPanel, this.dom.settingsToggleBtn));
         }
+
+        // Initialize the MapViewer. Note: `window.locations` is assumed to be available globally
+        // from your server-side template (Jinja2). In a pure client-side app, you'd fetch this.
+        MapViewer.init(window.locations, InfoPanel.update.bind(InfoPanel));
 
         // --- Setup Sliders ---
         this.setupGraphSliders();

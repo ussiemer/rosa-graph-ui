@@ -269,6 +269,7 @@
         </div>
     </div>
     <script type="module">
-        let locations = '{{ locations }}';
+        window.locations = {{ locations | tojson }};
+        console.log(window.locations);
     </script>
 {% endblock %}
