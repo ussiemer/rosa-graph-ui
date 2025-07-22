@@ -1,7 +1,7 @@
 ---
 title: "Rosa Luxemburg: What is Bolshevism? (December 1918)"
 author: "Rosa Luxemburg"
-date: 2025-06-24 22:16
+date: 1918-12-04 13:12
 type: page
 published: "Die junge Garde (Berlin), No 2,4. December 1918."
 translation_published: "The Class Struggle, Vol.III No.3, August 1919."
@@ -14,14 +14,14 @@ alternate_translation: "The Socialisation of Society"
 The revolution that has just begun can have but one outcome: realization of Socialism! The working class, in order to accomplish its purpose, must, first of all, secure entire political control of the state. But to the Socialist political power is only a means to an end. It is the instrument with which labor will achieve the complete, fundamental reconstruction of our entire industrial system.
 
 To-day all wealth, the largest and most fruitful tracts of land, the mines, the mills and the factories belong to a small group of Junkers and private capitalists. From them the great masses of the laboring class receive a scanty wage in return for long hours of arduous toil, hardly enough for a decent livelihood. The enrichment of a small class of idlers is the purpose and end of present-day society. To give to modern society and to modern production a new impulse and a new purpose – that is the foremost duty of the revolutionary working class.
-To this end all social wealth the land and all that it produces, the factories and the mills must be taken from their exploiting owners to become the common property of the entire people. It thus becomes the foremost duty of a revolutionary government of the working class
-to issue a series of decrees making all important instruments of production national property and placing them under social control.
+To this end all social wealth the land and all that it produces, the factories and the mills must be taken from their exploiting owners to become the common property of the entire people. It thus becomes the foremost duty of a revolutionary government of the working class to issue a series of decrees making all important instruments of production national property and placing them under social control.
 
 But this is only the first step. The most difficult task, the creation of an industrial state upon an entirely new foundation, has only just begun.
 
 To-day production in every manufacturing unit is conducted by the individual capitalist independently of all others. What and where commodities are to be produced, where, when and how the finished product is to be sold, is decided by the individual capitalist owner. Nowhere does labor have the slightest influence upon these questions. It is simply the living machine that has its work to do.
 
 In a Socialist state of society all this will be changed. Private ownership of the means of production and subsistence must disappear. Production will be carried on not for the enrichment of the individual but solely for the creation of a supply of commodities sufficient to supply the wants and needs of the working class. Accordingly factories, mills and farms must be operated upon an entirely new basis, from a wholly different point of view.
+
 In the first place, now that production is to be carried on for the sole purpose of securing to all a more humane existence, of providing for all plentiful food, clothing and other cultural means of subsistence, the productivity of labor must be materially increased. Farms must be made to yield richer crops, the most advanced technical processes must be introduced into the factories, of the mines only the most productive, for the present must be intensively exploited. It follows, therefore, that the process of socialization will begin with the most highly developed industries and farm lands. We need not, and will not deprive the small farmer or artisan of the bit of land or the little workshop from which he ekes out a meager existence by the work of his own hands. As time goes by he will realize the superiority of socialized production over private ownership and will come to us of his own accord.
 
 In order that all members of society may enjoy prosperity, all must work. Only he who performs useful service to society, manual or mental, will be entitled to a share of products for the satisfaction of his needs and desires. Idleness must cease and in its stead will come universal compulsory labor for all who are physically capable. Obviously those who are unable to work, children, invalids and the aged, must be supported by society. But not as it is done to-day, by niggardly charity. Bountiful sustenance, socialized education for the children, comfortable care for the aged, public health service for the sick – these must form all important part of our social structure.

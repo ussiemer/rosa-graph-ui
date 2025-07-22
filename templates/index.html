@@ -27,6 +27,7 @@
             width: 98vw;
             z-index:9999;
             top: 0;
+            display:none;
         }
         .topMargin{
           margin-top: 2.8rem;
@@ -43,9 +44,11 @@
                     class="collapsible-label"
                     accessKey="M"
                     aria-label="Menu (ALT+SHIFT+M)"
-                    role="button"              tabindex="0"             aria-expanded="false"      aria-controls="mainNav">   ☰
+                    role="button"
+                    tabindex="0"
+                    aria-expanded="false"
+                    aria-controls="mainNav">☰
               </label>
-
               <div class="collapsible-content">
                   <nav id="mainNav" aria-label="Main navigation"></nav>
               </div>
@@ -105,10 +108,9 @@
             </p>
         </footer>
     </div>
-    {# Load app class via script.js #}
-    <script src="/static/script.js"></script>
     <!-- Start of leaflet -->
-    <script src="/static/js/leaflet.js" crossorigin="">
-    </script>
+    <script src="/static/js/libs/leaflet.js"></script>
+    <script src="/static/js/libs/force-graph.js"></script>
+    <script type="module" src="/static/js/Init.js"></script>
   </body>
 </html>
