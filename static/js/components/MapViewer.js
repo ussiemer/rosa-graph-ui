@@ -1,5 +1,5 @@
 // static/js/components/MapViewer.js
-import { getDOMElements } from '../utils/domElements.js'; // Import the function
+import { getDOMElements } from '../utils/domElements.js';
 
 class MapViewer {
     constructor() {
