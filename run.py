@@ -254,7 +254,9 @@ def add_locations_as_nodes_and_links(locations, node_id, node_path):
 
         Args:
             - locations
-            All locations found
+
+        Returns:
+            -
     '''
     # Add Locations as nodes and links
     for location_name in locations:
