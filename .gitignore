@@ -11,3 +11,4 @@ log/
 *.kate-swp
 static/cache/*
 app.log
+.kdev4
