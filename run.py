@@ -75,7 +75,7 @@ except OSError:
     logger.warning("Default NLP functionality will be limited if no other models are loaded.")
     nlp = None # Set to None if the default model can't be loaded
 
-# Init Quart
+# Init quart application
 app = Quart(__name__)
 
 # Apply configuration settings from the Config class
@@ -101,6 +101,7 @@ location_content_map = collections.defaultdict(set)
 organization_content_map = collections.defaultdict(set)
 norp_content_map = collections.defaultdict(set)
 
+# - - - Graph building
 def add_norps_as_nodes_and_links(norps, node_id, node_path):
     '''
         Add NORPS (Nationalities or religious or political groups.)
@@ -235,6 +236,7 @@ def add_locations_as_nodes_and_links(locations, node_id, node_path):
             unique_links.add(link_tuple)
         location_content_map[location_name].add(node_id)
 
+# - - - Natural language processing
 def process_content_item(item, item_type):
     '''
         Function to process text content
@@ -479,123 +481,7 @@ def analyze_text_for_entities(text, nlp_model):
 
     return persons, locations, organizations, norps
 
-async def cache_locations(node_id, node_data, read_only=False):
-    '''
-        Function to cache locations
-        - Save/Load location data to/from ./static/cache/locations folder
-        - Returns cached node data or None if not found/error
-
-        Args:
-            - node_id
-            - node_data
-            - read_only
-
-        Returns:
-
-    '''
-    cache_filename = f"{node_id.replace('/', '_').replace(':', '_')}.json"
-    cache_filepath = os.path.join(Config.CACHE_DIR, cache_filename)
-
-    if read_only:
-        if os.path.exists(cache_filepath):
-            try:
-                with open(cache_filepath, 'r', encoding='utf-8') as f:
-                    cached_data = json.load(f)
-                    return cached_data
-            except Exception as e:
-                logger.info(f"Error reading cache for {node_id}: {e}")
-        return None
-    else:
-        try:
-            if 'lat' in node_data and 'lon' in node_data and (node_data['lat'] != 0 or node_data['lon'] != 0):
-                with open(cache_filepath, 'w', encoding='utf-8') as f:
-                    json.dump({'id': node_data['id'], 'lat': node_data['lat'], 'lon': node_data['lon']}, f)
-                logger.info(f"Cached location for '{node_data.get('name', node_data['id'])}' to '{cache_filepath}'")
-            else:
-                logger.info(f"Skipping cache for '{node_data.get('name', node_data['id'])}' as no valid lat/lon data is present.")
-            return node_data
-        except Exception as e:
-            logger.info(f"Error writing cache for {node_id}: {e}")
-            return None
-
-def process_location_node_sync(node_id):
-    '''
-        Synchronous function to process a single location node: geocodes if necessary, and updates node.
-        Assumes cache check has already been performed.
-        If geocoding fails, the node's type is reverted to 'keyword' and lat/lon fields are removed.
-        This function will be called by `asyncio.loop.run_in_executor`.
-
-        Args:
-            - node_id
-
-        Returns: True if an external geocoding API call was made, False otherwise.
-
-    '''
-    global nodes
-
-    node_data = nodes.get(node_id)
-    if not node_data:
-        logger.info(f"Node '{node_id}' not found in global nodes dictionary. Skipping.")
-        return False
-
-    location_name = node_data['name']
-    original_type = node_data['type']
-    geocoding_successful = False
-    geocoding_api_called = False
-
-    # This function is now only called for items that need geocoding
-    if not Config.GEOCODE_API_KEY:
-        logger.info("Config.GEOCODE_API_KEY is not set. Skipping geocoding.")
-        return False
-    else:
-        geocoding_api_called = True
-        encoded_address = urllib.parse.quote_plus(location_name)
-        geocode_url = f"{Config.GEOCODE_BASE_URL}{encoded_address}&api_key={Config.GEOCODE_API_KEY}"
-
-        try:
-            logger.info(f"Geocoding '{location_name}' (ID: {node_id}) using urllib...")
-            with urllib.request.urlopen(geocode_url) as response:
-                if response.status >= 400:
-                    raise urllib.error.HTTPError(response.url, response.status, f"HTTP Error: {response.status}", response.headers, None)
-
-                data = json.loads(response.read().decode('utf-8'))
-
-                if data and isinstance(data, list) and len(data) > 0:
-                    first_result = data[0]
-                    if 'lat' in first_result and 'lon' in first_result:
-                        lat = float(first_result['lat'])
-                        lon = float(first_result['lon'])
-
-                        nodes[node_id].update({'lat': lat, 'lon': lon})
-                        logger.info(f"Geocoded '{location_name}' (ID: {node_id}): Lat={lat}, Lon={lon}")
-                        # Cache the newly geocoded item
-                        asyncio.run(cache_locations(node_id, nodes[node_id]))
-                        geocoding_successful = True
-                    else:
-                        logger.info(f"Could not find 'lat' or 'lon' in the first result for '{location_name}' (ID: {node_id}).")
-                else:
-                    logger.info(f"No results found for '{location_name}' (ID: {node_id}) from geocoding API.")
-
-        except urllib.error.HTTPError as e:
-            logger.info(f"HTTP error during geocoding '{location_name}' (ID: {node_id}): {e.code} - {e.reason}")
-        except urllib.error.URLError as e:
-            logger.info(f"Network error during geocoding '{location_name}' (ID: {node_id}): {e.reason}")
-        except Exception as e:
-            logger.error(f"An unexpected error occurred during geocoding '{location_name}' (ID: {node_id}): {e}")
-
-    # --- Reversion Logic ---
-    if not geocoding_successful and original_type == 'location':
-        logger.info(f"Geocoding failed for '{location_name}' (ID: {node_id}). Reverting type to 'keyword' and removing lat/lon.")
-        nodes[node_id]['type'] = 'keyword'
-        if 'lat' in nodes[node_id]:
-            del nodes[node_id]['lat']
-        if 'lon' in nodes[node_id]:
-            del nodes[node_id]['lon']
-        nodes[node_id]['color'] = 'darkblue'
-        nodes[node_id]['size'] = 14
-
-    return geocoding_api_called # Return if geocoding API was actually called
-
+# - - - Geocoding
 async def get_locations_for_nodes():
     '''
         Get locations from geocode api
@@ -684,6 +570,145 @@ async def get_locations_for_nodes():
 
     logger.info("Finished processing locations.")
 
+def process_location_node_sync(node_id):
+    '''
+        Synchronous function to process a single location node: geocodes if necessary, and updates node.
+        Assumes cache check has already been performed.
+        If geocoding fails, the node's type is reverted to 'keyword' and lat/lon fields are removed.
+        This function will be called by `asyncio.loop.run_in_executor`.
+
+        Args:
+            - node_id
+
+        Returns: True if an external geocoding API call was made, False otherwise.
+
+    '''
+    global nodes
+
+    node_data = nodes.get(node_id)
+    if not node_data:
+        logger.info(f"Node '{node_id}' not found in global nodes dictionary. Skipping.")
+        return False
+
+    location_name = node_data['name']
+    original_type = node_data['type']
+    geocoding_successful = False
+    geocoding_api_called = False
+
+    # This function is now only called for items that need geocoding
+    if not Config.GEOCODE_API_KEY:
+        logger.info("Config.GEOCODE_API_KEY is not set. Skipping geocoding.")
+        return False
+    else:
+        geocoding_api_called = True
+        encoded_address = urllib.parse.quote_plus(location_name)
+        geocode_url = f"{Config.GEOCODE_BASE_URL}{encoded_address}&api_key={Config.GEOCODE_API_KEY}"
+
+        try:
+            logger.info(f"Geocoding '{location_name}' (ID: {node_id}) using urllib...")
+            with urllib.request.urlopen(geocode_url) as response:
+                if response.status >= 400:
+                    raise urllib.error.HTTPError(response.url, response.status, f"HTTP Error: {response.status}", response.headers, None)
+
+                data = json.loads(response.read().decode('utf-8'))
+
+                if data and isinstance(data, list) and len(data) > 0:
+                    first_result = data[0]
+                    if 'lat' in first_result and 'lon' in first_result:
+                        lat = float(first_result['lat'])
+                        lon = float(first_result['lon'])
+
+                        nodes[node_id].update({'lat': lat, 'lon': lon})
+                        logger.info(f"Geocoded '{location_name}' (ID: {node_id}): Lat={lat}, Lon={lon}")
+                        # Cache the newly geocoded item
+                        asyncio.run(cache_locations(node_id, nodes[node_id]))
+                        geocoding_successful = True
+                    else:
+                        logger.info(f"Could not find 'lat' or 'lon' in the first result for '{location_name}' (ID: {node_id}).")
+                else:
+                    logger.info(f"No results found for '{location_name}' (ID: {node_id}) from geocoding API.")
+
+        except urllib.error.HTTPError as e:
+            logger.info(f"HTTP error during geocoding '{location_name}' (ID: {node_id}): {e.code} - {e.reason}")
+        except urllib.error.URLError as e:
+            logger.info(f"Network error during geocoding '{location_name}' (ID: {node_id}): {e.reason}")
+        except Exception as e:
+            logger.error(f"An unexpected error occurred during geocoding '{location_name}' (ID: {node_id}): {e}")
+
+    # --- Reversion Logic ---
+    if not geocoding_successful and original_type == 'location':
+        logger.info(f"Geocoding failed for '{location_name}' (ID: {node_id}). Reverting type to 'keyword' and removing lat/lon.")
+        nodes[node_id]['type'] = 'keyword'
+        if 'lat' in nodes[node_id]:
+            del nodes[node_id]['lat']
+        if 'lon' in nodes[node_id]:
+            del nodes[node_id]['lon']
+        nodes[node_id]['color'] = 'darkblue'
+        nodes[node_id]['size'] = 14
+
+    return geocoding_api_called # Return if geocoding API was actually called
+
+async def cache_locations(node_id, node_data, read_only=False):
+    '''
+        Function to cache locations
+        - Save/Load location data to/from ./static/cache/locations folder
+        - Returns cached node data or None if not found/error
+
+        Args:
+            - node_id
+            - node_data
+            - read_only
+
+        Returns:
+
+    '''
+    cache_filename = f"{node_id.replace('/', '_').replace(':', '_')}.json"
+    cache_filepath = os.path.join(Config.CACHE_DIR, cache_filename)
+
+    if read_only:
+        if os.path.exists(cache_filepath):
+            try:
+                with open(cache_filepath, 'r', encoding='utf-8') as f:
+                    cached_data = json.load(f)
+                    return cached_data
+            except Exception as e:
+                logger.info(f"Error reading cache for {node_id}: {e}")
+        return None
+    else:
+        try:
+            if 'lat' in node_data and 'lon' in node_data and (node_data['lat'] != 0 or node_data['lon'] != 0):
+                with open(cache_filepath, 'w', encoding='utf-8') as f:
+                    json.dump({'id': node_data['id'], 'lat': node_data['lat'], 'lon': node_data['lon']}, f)
+                logger.info(f"Cached location for '{node_data.get('name', node_data['id'])}' to '{cache_filepath}'")
+            else:
+                logger.info(f"Skipping cache for '{node_data.get('name', node_data['id'])}' as no valid lat/lon data is present.")
+            return node_data
+        except Exception as e:
+            logger.info(f"Error writing cache for {node_id}: {e}")
+            return None
+
+async def geolocation_background_service(interval_seconds: int = 3600):
+    '''
+        Runs get_locations_for_nodes periodically in the background.
+
+        Args:
+        interval_seconds (int): The interval in seconds between each check/run.
+                                Default is 3600 seconds (1 hour).
+    '''
+    logger.info(f"Geolocation background service started. Will run every {interval_seconds} seconds.")
+    while True:
+        try:
+            logger.info("Running background geolocation check...")
+            await get_locations_for_nodes()
+            logger.info("Background geolocation check completed.")
+        except asyncio.CancelledError:
+            logger.info("Geolocation background service cancelled.")
+            break # Exit loop if task is cancelled
+        except Exception as e:
+            logger.error(f"Error in geolocation background service: {e}", exc_info=True)
+
+        await asyncio.sleep(interval_seconds) # Wait for the next interval
+
 def get_non_default_metadata(post_metadata, known_keys):
     '''
         Extracts metadata key-value pairs from post_metadata that are NOT
@@ -704,6 +729,25 @@ def get_non_default_metadata(post_metadata, known_keys):
             non_default_meta[key] = value
     return non_default_meta
 
+# - - - Helpers and Utilities
+def format_datetime(dt_object):
+    """
+        Formats a datetime object to the required ISO 8601 YYYY-MM-DDThh:mm:ssZ format (UTC).
+        If the dt_object is naive (no timezone info), it's assumed to be UTC.
+    """
+    # If datetime is naive, assume it's UTC and add timezone info
+    if dt_object.tzinfo is None:
+        dt_object = dt_object.replace(tzinfo=datetime.timezone.utc)
+    else:
+        # Convert to UTC if it has a timezone
+        dt_object = dt_object.astimezone(datetime.timezone.utc)
+
+    # Format to ISO 8601 string with 'Z' for UTC.
+    # .isoformat(timespec='seconds') gives YYYY-MM-DDTHH:MM:SS.ffffff+HH:MM
+    # .replace('+00:00', 'Z') or .replace('-00:00', 'Z') normalizes for UTC
+    return dt_object.isoformat(timespec='seconds').replace('+00:00', 'Z').replace('-00:00', 'Z')
+
+# - - - Register dynmaic routes
 def register_markdown_content_routes(app_instance: Quart, folder_name: str, base_route_prefix: str = '', template_name: str = 'index.html'):
     '''
         Registers routes for Markdown files in a specified folder, including subfolders.
@@ -852,45 +896,6 @@ def register_markdown_content_routes(app_instance: Quart, folder_name: str, base
 
         app_instance.add_url_rule(route_path, endpoint=endpoint_name, view_func=content_view_func_for_route_closure)
         logger.info(f"Registered route: {route_path} (endpoint: {endpoint_name})")
-
-def format_datetime(dt_object):
-    """
-        Formats a datetime object to the required ISO 8601 YYYY-MM-DDThh:mm:ssZ format (UTC).
-        If the dt_object is naive (no timezone info), it's assumed to be UTC.
-    """
-    # If datetime is naive, assume it's UTC and add timezone info
-    if dt_object.tzinfo is None:
-        dt_object = dt_object.replace(tzinfo=datetime.timezone.utc)
-    else:
-        # Convert to UTC if it has a timezone
-        dt_object = dt_object.astimezone(datetime.timezone.utc)
-
-    # Format to ISO 8601 string with 'Z' for UTC.
-    # .isoformat(timespec='seconds') gives YYYY-MM-DDTHH:MM:SS.ffffff+HH:MM
-    # .replace('+00:00', 'Z') or .replace('-00:00', 'Z') normalizes for UTC
-    return dt_object.isoformat(timespec='seconds').replace('+00:00', 'Z').replace('-00:00', 'Z')
-
-async def geolocation_background_service(interval_seconds: int = 3600):
-    '''
-        Runs get_locations_for_nodes periodically in the background.
-
-        Args:
-        interval_seconds (int): The interval in seconds between each check/run.
-                                Default is 3600 seconds (1 hour).
-    '''
-    logger.info(f"Geolocation background service started. Will run every {interval_seconds} seconds.")
-    while True:
-        try:
-            logger.info("Running background geolocation check...")
-            await get_locations_for_nodes()
-            logger.info("Background geolocation check completed.")
-        except asyncio.CancelledError:
-            logger.info("Geolocation background service cancelled.")
-            break # Exit loop if task is cancelled
-        except Exception as e:
-            logger.error(f"Error in geolocation background service: {e}", exc_info=True)
-
-        await asyncio.sleep(interval_seconds) # Wait for the next interval
 
 # - - - Routes
 @app.route('/')
