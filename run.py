@@ -101,14 +101,6 @@ location_content_map = collections.defaultdict(set)
 organization_content_map = collections.defaultdict(set)
 norp_content_map = collections.defaultdict(set)
 
-# Cache directory for geocoded locations
-CACHE_DIR = os.path.join('static', 'cache', 'locations')
-os.makedirs(CACHE_DIR, exist_ok=True)
-
-# Graph cache file path (define it globally if not already)
-GRAPH_CACHE_PATH = os.path.join('static', 'cache', 'graph.json')
-os.makedirs(os.path.dirname(GRAPH_CACHE_PATH), exist_ok=True)
-
 def add_norps_as_nodes_and_links(norps, node_id, node_path):
     '''
         Add NORPS (Nationalities or religious or political groups.)
@@ -502,7 +494,7 @@ async def cache_locations(node_id, node_data, read_only=False):
 
     '''
     cache_filename = f"{node_id.replace('/', '_').replace(':', '_')}.json"
-    cache_filepath = os.path.join(CACHE_DIR, cache_filename)
+    cache_filepath = os.path.join(Config.CACHE_DIR, cache_filename)
 
     if read_only:
         if os.path.exists(cache_filepath):
@@ -1114,21 +1106,19 @@ async def get_graph_data():
             'links': links
         }
         logger.info(graph_nodes)
-        # Save to GRAPH_CACHE_PATH using the json_serial function for non-standard types
-        with open(GRAPH_CACHE_PATH, 'w', encoding='utf-8') as f:
+        # Save to Config.GRAPH_CACHE_PATH using the json_serial function for non-standard types
+        with open(Config.GRAPH_CACHE_PATH, 'w', encoding='utf-8') as f:
             json.dump(data_to_save, f, indent=4)
-        logger.info(f"Graph data saved to {GRAPH_CACHE_PATH} at {datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
+        logger.info(f"Graph data saved to {Config.GRAPH_CACHE_PATH} at {datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
     except Exception as e:
-        logger.info(f"Error saving graph data to {GRAPH_CACHE_PATH}: {e}")
+        logger.info(f"Error saving graph data to {Config.GRAPH_CACHE_PATH}: {e}")
 
     return jsonify({'nodes': graph_nodes, 'links': links})
 
 @app.before_serving
 async def startup():
     # Ensure folders exist
-    os.makedirs('static', exist_ok=True)
-    os.makedirs('templates', exist_ok=True)
-    os.makedirs(Config.PAGES_FOLDER, exist_ok=True)
+    Config.create_directories()
 
     global nodes
     global links
