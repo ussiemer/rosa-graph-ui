@@ -1,4 +1,3 @@
-from dotenv import load_dotenv
 import asyncio
 import logging
 import markdown
@@ -21,8 +20,8 @@ import time
 from spacy.language import Language
 from spacy_langdetect import LanguageDetector
 
-# Loading environment variables
-load_dotenv()
+# - - - Python refactoring
+from config import Config
 
 # Logging
 logger = logging.getLogger(__name__)
@@ -39,22 +38,6 @@ detection_nlp.add_pipe("sentencizer")
 detection_nlp.add_pipe("language_detector", last=True)
 logger.info("SpaCy language detection pipeline initialized.")
 
-# Define your mapping of detected languages to full spaCy models
-# IMPORTANT: Ensure these models are downloaded (e.g., python -m spacy download en_core_web_lg)
-LANG_MODEL_MAP = {
-    'en': 'en_core_web_lg',
-    'ru': 'ru_core_news_md',
-    'de': 'de_core_news_lg',
-    'pl': 'pl_core_news_md',
-    'uk': 'uk_core_news_md',
-    'zh': 'zh_core_news_md',
-    'fr': 'fr_core_news_md',
-    'es': 'es_core_news_md',
-    'ro': 'ro_core_news_md',
-    'it': 'it_core_news_md',
-    'default': 'xx_ent_wiki_sm'
-}
-
 # Cache for loaded spaCy models to avoid redundant loading
 _loaded_nlp_models = {}
 
@@ -63,7 +46,7 @@ def get_language_specific_nlp(lang_code):
     Loads and caches a spaCy NLP model based on the detected language code.
     Returns None if the model cannot be found or is not mapped.
     """
-    model_name = LANG_MODEL_MAP.get(lang_code)
+    model_name = Config.LANG_MODEL_MAP.get(lang_code)
 
     if model_name:
         if model_name not in _loaded_nlp_models:
@@ -95,30 +78,17 @@ except OSError:
 # Init Quart
 app = Quart(__name__)
 
-# Quart configuration
-app.config['TEMPLATES_AUTO_RELOAD'] = True
-PAGES_FOLDER = 'text'
+# Apply configuration settings from the Config class
+app.config.from_object(Config)
+Config.apply_to_quart_app(app)
+
+# - - - Data structs refactoring
 text_data = []
-
-# Textblob
-analyze_with_textblob = False
-
-# Get environment variables
-for key, value in os.environ.items():
-    app.config[key] = value
-
-# Sitemap base URL
-BASE_URL = app.config.get('BASE_URL')
-
-# Known keys that will be filtered out in the custom meta creation process
-known_post_keys = [
-    'slug', 'title', 'author', 'date', 'datetime_obj',
-    'categories', 'tags', 'path', 'type', 'lastmod', 'content','description', 'image', 'image_alt'
-]
-
 nodes = {}
 links = []
 unique_links = set()
+geo_locations = []
+locations = []
 
 # Store mappings for later interconnections
 keyword_content_map = collections.defaultdict(set)
@@ -138,12 +108,6 @@ os.makedirs(CACHE_DIR, exist_ok=True)
 # Graph cache file path (define it globally if not already)
 GRAPH_CACHE_PATH = os.path.join('static', 'cache', 'graph.json')
 os.makedirs(os.path.dirname(GRAPH_CACHE_PATH), exist_ok=True)
-
-# Geocoding API configuration
-GEOCODE_API_KEY = os.environ.get('GEOCODE_API_KEY')
-GEOCODE_BASE_URL = "https://geocode.maps.co/search?q="
-geo_locations = []
-locations = []
 
 def add_norps_as_nodes_and_links(norps, node_id, node_path):
     '''
@@ -444,7 +408,7 @@ def analyze_text_for_keywords(text_content, num_keywords=42):
         Extracts noun phrases from text_content, counts their frequencies,
         and returns the top 'num_keywords' most frequent noun phrases.
     '''
-    if not analyze_with_textblob:
+    if not Config.ANALYZE_WITH_TEXTBLOB:
         return []
     if not text_content:
         return []
@@ -588,13 +552,13 @@ def process_location_node_sync(node_id):
     geocoding_api_called = False
 
     # This function is now only called for items that need geocoding
-    if not GEOCODE_API_KEY:
-        logger.info("GEOCODE_API_KEY is not set. Skipping geocoding.")
+    if not Config.GEOCODE_API_KEY:
+        logger.info("Config.GEOCODE_API_KEY is not set. Skipping geocoding.")
         return False
     else:
         geocoding_api_called = True
         encoded_address = urllib.parse.quote_plus(location_name)
-        geocode_url = f"{GEOCODE_BASE_URL}{encoded_address}&api_key={GEOCODE_API_KEY}"
+        geocode_url = f"{Config.GEOCODE_BASE_URL}{encoded_address}&api_key={Config.GEOCODE_API_KEY}"
 
         try:
             logger.info(f"Geocoding '{location_name}' (ID: {node_id}) using urllib...")
@@ -873,7 +837,7 @@ def register_markdown_content_routes(app_instance: Quart, folder_name: str, base
                 display_title = page_metadata.get('title', sl.replace('-', ' ').title())
 
                 # Get base url
-                base_url = BASE_URL
+                base_url = Config.BASE_URL
 
                 return await render_template(
                     tn,
@@ -953,7 +917,7 @@ async def index():
     ]
 
     # Add base url
-    base_url = BASE_URL
+    base_url = Config.BASE_URL
 
     return await render_template('graph.html',
         app_name=app.config.get('APP_NAME', 'My Website'),
@@ -976,16 +940,16 @@ async def get_texts():
     '''
     if not text_data:
         # Construct the base path to the directory containing Markdown text
-        base_markdown_path = os.path.join(app.root_path, PAGES_FOLDER)
+        base_markdown_path = os.path.join(app.root_path, Config.PAGES_FOLDER)
 
         # Check if the text folder exists
         if not os.path.exists(base_markdown_path):
-            logger.info(f"Warning: Pages folder '{PAGES_FOLDER}' not found at {base_markdown_path}")
+            logger.info(f"Warning: Pages folder '{Config.PAGES_FOLDER}' not found at {base_markdown_path}")
             return []
 
         # Use os.walk to traverse directories and files recursively
         for root, dirs, files in os.walk(base_markdown_path):
-            # Calculate the 'relative_path_segment' from the base PAGES_FOLDER.
+            # Calculate the 'relative_path_segment' from the base Config.PAGES_FOLDER.
             # This will be used to construct the URL path and parent folder info.
             relative_path_segment = os.path.relpath(root, base_markdown_path).replace('\\', '/')
             if relative_path_segment == '.': # If it's the base folder, relative path is empty string
@@ -1068,7 +1032,7 @@ async def get_texts():
                     if isinstance(tags, str):
                         tags = [tags]
 
-                    custom_meta = get_non_default_metadata(post.metadata, known_post_keys)
+                    custom_meta = get_non_default_metadata(post.metadata, Config.KNOWN_POST_KEYS)
 
                     # Append the collected page data to the list
                     text_data.append({
@@ -1164,13 +1128,13 @@ async def startup():
     # Ensure folders exist
     os.makedirs('static', exist_ok=True)
     os.makedirs('templates', exist_ok=True)
-    os.makedirs(PAGES_FOLDER, exist_ok=True)
+    os.makedirs(Config.PAGES_FOLDER, exist_ok=True)
 
     global nodes
     global links
 
     # Register routes
-    register_markdown_content_routes(app, folder_name=PAGES_FOLDER, template_name='index.html')
+    register_markdown_content_routes(app, folder_name=Config.PAGES_FOLDER, template_name='index.html')
 
     if not os.path.exists('./static/cache/graph.json'):
         # --- Process Pages ---
