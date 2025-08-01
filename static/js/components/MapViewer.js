@@ -1,39 +1,32 @@
 // static/js/components/MapViewer.js
+
+// This file has been updated to ensure the map's base tiles
+// are loaded as soon as the MapViewer is instantiated.
+
 import { getDOMElements } from '../utils/domElements.js';
 
 class MapViewer {
+    /**
+     * Initializes the MapViewer. The constructor now directly
+     * initializes the Leaflet map and adds the default tile layer.
+     * This ensures tiles load on startup without an explicit call to `init`.
+     */
     constructor() {
-        this.dom = getDOMElements(); // Call the function to get all DOM elements
-        this.mapElement = this.dom.osmMap; // Access the specific osmMap element
+        this.dom = getDOMElements(); // Get all DOM elements
+        this.mapElement = this.dom.osmMap; // Access the specific map element
         this.map = null;
         this.markers = [];
-        this
 
+        // Check if the map element exists before proceeding
         if (!this.mapElement) {
             console.error("MapViewer: 'map' element (osmMap) not found in the DOM. Map cannot be initialized.");
-            // You might want to throw an error or set a flag here to prevent further map operations.
-        }
-    }
-
-    /**
-     * Initializes the Leaflet map and adds base layers.
-     * @param {Array} locationsData - Array of location nodes with lat/lon.
-     * @param {Function} onMarkerClickCallback - Callback function to execute when a marker is clicked.
-     */
-    init(locationsData, onMarkerClickCallback) {
-        if (!this.mapElement) {
-            console.warn("Map element is not available. Cannot initialize map.");
-            return;
-        }
-        if (this.map) {
-            console.warn("Map already initialized. Skipping re-initialization.");
             return;
         }
 
         // Initialize the map, passing the actual DOM element
-        this.map = L.map(this.mapElement, { // Use this.mapElement here
-            zoomControl: false
-        }).setView([52.5200, 13.4050], 5); // Berlin coordinates: [latitude, longitude], Zoom level: 5 (Europe)
+        this.map = L.map(this.mapElement, {
+            zoomControl: false // Disable default zoom controls
+        }).setView([52.5200, 13.4050], 5); // Set initial view to Berlin
 
         // Add custom zoom controls to the bottom right
         L.control.zoom({ position: 'bottomright' }).addTo(this.map);
@@ -59,6 +52,7 @@ class MapViewer {
         });
 
         // Add the default base layer to the map (e.g., standard OSM)
+        // This is the key change to make tiles load on startup
         osmStandard.addTo(this.map);
 
         // Create a base maps object for the layer control
@@ -71,8 +65,6 @@ class MapViewer {
 
         // Add the layer control to the map
         L.control.layers(baseLayers).addTo(this.map);
-
-        this.addMarkers(locationsData, onMarkerClickCallback);
     }
 
     /**
@@ -107,4 +99,4 @@ class MapViewer {
     }
 }
 
-export default new MapViewer(); // Export an instance
+export default new MapViewer(); // Export a new instance of the class

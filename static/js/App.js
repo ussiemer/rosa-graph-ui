@@ -246,9 +246,14 @@ export class App {
             this.dom.settingsToggleBtn.addEventListener('click', () => toggleSettingsPanel(this.dom.settingsPanel, this.dom.settingsToggleBtn));
         }
 
-        // Initialize the MapViewer. Note: `window.locations` is assumed to be available globally
-        // from your server-side template (Jinja2). In a pure client-side app, you'd fetch this.
-        MapViewer.init(window.locations, InfoPanel.update.bind(InfoPanel));
+        // Initialize the MapViewer.
+        // We now call the `addMarkers` method on the imported instance.
+        // The map itself is initialized when the module is imported.
+        if (window.locations) {
+            MapViewer.addMarkers(window.locations, InfoPanel.update.bind(InfoPanel));
+        } else {
+            console.warn("Locations data (window.locations) not found. MapViewer will not show any markers.");
+        }
 
         // --- Setup Sliders ---
         this.setupGraphSliders();
@@ -436,8 +441,13 @@ export class App {
      */
     toggleOSM() {
         if (this.dom.osmMap) {
+            const mapInstance = MapViewer.getMapInstance();
             if (this.dom.osmMap.style.display === 'none') {
                 this.dom.osmMap.style.display = 'block';
+                // Crucial fix: invalidate the map size after the container is visible
+                if (mapInstance) {
+                    mapInstance.invalidateSize();
+                }
             } else {
                 this.dom.osmMap.style.display = 'none';
             }
