@@ -3,23 +3,23 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="author" content="{{ page_metadata['author'] }}">
-    <meta name="codebergUser" content="{{ app_config['CODEBERG_USERNAME'] }}">
-    <meta name="contact-recipient-email" content="{{ app_config['CONTACT_MAIL'] }}">
-    <meta name="keywords" content="{% for tag in page_metadata['tags'] %}{{ tag }}, {% endfor %}">
-    <link rel="canonical" href="{{ base_url + page_metadata['path'] }}">
+    <meta name="author" content="{{ page_metadata.get('author', '') }}">
+    <meta name="codebergUser" content="{{ app_config.get('CODEBERG_USERNAME', '') }}">
+    <meta name="contact-recipient-email" content="{{ app_config.get('CONTACT_MAIL', '') }}">
+    <meta name="keywords" content="{% for tag in page_metadata.get('tags', []) %}{{ tag }}, {% endfor %}">
+    <link rel="canonical" href="{{ base_url + page_metadata.get('path', '') }}">
     <link rel="stylesheet" href="/static/style.css">
     <link rel="icon" type="image/x-icon" href="/static/favicon.svg">
     <link rel="stylesheet" href="/static/css/leaflet.css" crossorigin=""/>
     <meta name="robots" content="index, follow">
     <meta property="og:title" content="{{ title if title else app_name }}">
-    <meta property="og:description" content="{{ page_metadata['description'] if page_metadata['description'] else app_config['APP_DESCRIPTION']}}">
-    <meta property="og:image" content="{{ page_metadata['image'] if page_metadata.get('image') else base_url + '/static/favicon.svg' }}">
-    <meta property="og:url" content="{{ base_url + page_metadata['path'] }}">
-    <meta property="og:type" content="{{ page_metadata['type'] }}">
-    <meta property="og:image:alt" content="{{ page_metadata['image_alt'] if page_metadata['image_alt'] else ''  }}">
-    <meta property="og:site_name" content="{{app_name}}">
-    <title>{{ title | default(app_name + ' - ' + app_config['APP_DESCRIPTION'] ) }}</title>
+    <meta property="og:description" content="{{ page_metadata.get('description', '') if page_metadata.get('description') else app_config.get('APP_DESCRIPTION', '')}}">
+    <meta property="og:image" content="{{ page_metadata.get('image') if page_metadata.get('image') else base_url + '/static/favicon.svg' }}">
+    <meta property="og:url" content="{{ base_url + page_metadata.get('path', '') }}">
+    <meta property="og:type" content="{{ page_metadata.get('type', 'website') }}">
+    <meta property="og:image:alt" content="{{ page_metadata.get('image_alt', '') }}">
+    <meta property="og:site_name" content="{{ app_name }}">
+    <title>{{ title | default(app_name + ' - ' + app_config.get('APP_DESCRIPTION', '') ) }}</title>
     {% block head %}{% endblock %}
     <style>
         #map { height: 87.5vh;
@@ -36,50 +36,46 @@
   </head>
   <body>
     <header role="banner">
-          <div class="collapsible-container">
-              <input type="checkbox"
-                    id="toggle"
-                    class="collapsible-toggle"
-                    style="position: absolute; opacity: 0; pointer-events: none;" tabindex="-1"> <label for="toggle"
-                    class="collapsible-label"
-                    accessKey="M"
-                    aria-label="Menu (ALT+SHIFT+M)"
-                    role="button"
-                    tabindex="0"
-                    aria-expanded="false"
-                    aria-controls="mainNav">☰
-              </label>
-              <div class="collapsible-content">
-                  <nav id="mainNav" aria-label="Main navigation"></nav>
-              </div>
-          </div>
+        <div class="collapsible-container">
+            <input type="checkbox"
+                   id="toggle"
+                   class="collapsible-toggle"
+                   style="position: absolute; opacity: 0; pointer-events: none;" tabindex="-1"> <label for="toggle"
+                   class="collapsible-label"
+                   accessKey="M"
+                   aria-label="Menu (ALT+SHIFT+M)"
+                   role="button"
+                   tabindex="0"
+                   aria-expanded="false"
+                   aria-controls="mainNav">☰
+            </label>
+            <div class="collapsible-content">
+                <nav id="mainNav" aria-label="Main navigation"></nav>
+            </div>
+        </div>
       <hr>
     </header>
-    <!-- Toolbar - ToDo: Jinja if page -->
     <div class="toolbar">
       <button id="osmToggleButton" class="tools toolIcon" aria-label="Toggle dark and light theme" aria-hidden="true" tabindex="-1" accessKey="O">🗺</button>
       <button id="fullscreenToggleBtn" class="tools toolIcon" tabIndex="-1" aria-label="Toggle fullscreen for graph (F)" accessKey="F">⛶</button>
       <button id="themeToggleButton" class="tools toolIcon" aria-label="Toggle dark and light theme" aria-hidden="true" tabindex="-1" accessKey="T">🕶</button>
     </div>
-    <!---->
     {# Breadcrumbs for general pages and individual blog posts #}
     <nav id="breadcrumbs-container" class="breadcrumbs-container" aria-label="Breadcrumb navigation">
     </nav>
     <div id="info-panel"></div>
-    <!-- MAP AREA -->
     <div id="map"></div>
-    <!-- MAP AREA -->
     {# --- BLOCK FOR MAIN CONTENT --- #}
       {% block content %}
           {% if content %}
             {# This section renders for individual Markdown pages/posts #}
             <article class="markdown-content">
               <div class="post-header-meta">
-                {% if author %}
-                  <p class="post-author">By: <span class="author-name">{{ author }}</span></p>
+                {% if page_metadata.get('author') %}
+                  <p class="post-author">By: <span class="author-name">{{ page_metadata.get('author') }}</span></p>
                 {% endif %}
-                {% if date %}
-                  <p class="post-date">Published: <time datetime="{{ date }}">{{ date }}</time></p>
+                {% if page_metadata.get('date') %}
+                  <p class="post-date">Published: <time datetime="{{ page_metadata.get('date') }}">{{ page_metadata.get('date') }}</time></p>
                 {% endif %}
               </div>
               <hr class="accent-hr">
@@ -99,16 +95,15 @@
     {# Footer container #}
     <div class="footer-grid-container">
         <footer role="contentinfo">
-            <hr>
-            <p class="copyright">&copy; {{ current_year }} {{ app_config['FOOTER_IMPRINT'] }}. All rights reserved.</p>
-            <p class="license">
-                This software is licensed under the
-                <a href="https://www.gnu.org/licenses/agpl-3.0.en.html" target="_blank" rel="noopener noreferrer"
-                    title="Read the GNU Affero General Public License v3.0" aria-label="Read the GNU Affero General Public License version 3.0">GNU Affero General Public License v3.0</a>.
-            </p>
+          <hr>
+          <p class="copyright">&copy; {{ current_year }} {{ app_config.get('FOOTER_IMPRINT', '') }}. All rights reserved.</p>
+          <p class="license">
+              This software is licensed under the
+              <a href="https://www.gnu.org/licenses/agpl-3.0.en.html" target="_blank" rel="noopener noreferrer"
+                 title="Read the GNU Affero General Public License v3.0" aria-label="Read the GNU Affero General Public License version 3.0">GNU Affero General Public License v3.0</a>.
+          </p>
         </footer>
     </div>
-    <!-- Start of leaflet -->
     <script src="/static/js/libs/leaflet.js"></script>
     <script src="/static/js/libs/force-graph.js"></script>
     <script type="module" src="/static/js/Init.js"></script>

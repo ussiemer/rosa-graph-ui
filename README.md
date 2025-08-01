@@ -5,8 +5,11 @@ A 2D-force-graph visualizing interconnections in Rosa Luxemburg's works. It will
 
 ⚠️ Still in early alpha stage
 
+* Python backend
+* HTML, CSS, Vanilla Javascript frontend
+
 ## Open Street Map
-App will try to geolocate all found locations.
+The app will try to geolocate all found locations.
 
 <img src="static/screenshot2.png" alt="2d-force-graph of Rosa Luxemburg's works, ui elements are shown" width="42%" style="float:left;padding-left:1.4rem;">
 
