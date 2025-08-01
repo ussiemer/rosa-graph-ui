@@ -29,6 +29,8 @@ class Tasks:
         """
         logger.info("Starting graph data loading and building task.")
 
+        await Tasks._load_all_text_content(app)
+
         # Initialize services
         Tasks.geocoding_service = GeoCoding(app.config.get('GEOLOCATION_API_KEY'))
         Tasks.graph_instance = Graph(Tasks.geocoding_service)
@@ -47,7 +49,7 @@ class Tasks:
                 )
             else:
                 logger.info("No graph cache found. Building graph from scratch.")
-                await Tasks._process_all_content(app)
+                await Tasks._build_graph_from_text_data()
                 await Tasks._build_inter_node_links()
                 Tasks.graph_data = {'nodes': list(Tasks.graph_instance.nodes.values()), 'links': Tasks.graph_instance.links}
                 Tasks._save_graph_to_cache()
@@ -58,10 +60,14 @@ class Tasks:
         except Exception as e:
             logger.error(f"Failed to load or build graph: {e}", exc_info=True)
             Tasks.graph_data = {'nodes': [], 'links': []}
+            Tasks.text_data = []
 
     @staticmethod
-    async def _process_all_content(app: Quart):
-        """Helper to load all markdown content and process it for graph nodes."""
+    async def _load_all_text_content(app: Quart):
+        """
+        Helper to load all markdown content into Tasks.text_data.
+        """
+        Tasks.text_data = []
         base_markdown_path = os.path.join(app.root_path, Config.PAGES_FOLDER)
 
         for root, dirs, files in os.walk(base_markdown_path):
@@ -95,8 +101,6 @@ class Tasks:
                     }
 
                     Tasks.text_data.append(item)
-                    # Call the graph instance's method to process the item
-                    await Tasks.graph_instance.process_content_item(item, 'page')
 
                 except Exception as e:
                     logger.error(f"Error processing Markdown file {full_filepath}: {e}", exc_info=True)
@@ -105,12 +109,18 @@ class Tasks:
         Tasks.text_data.sort(key=lambda x: x['path'])
 
     @staticmethod
+    async def _build_graph_from_text_data():
+        """Helper to process loaded text data and add to graph nodes."""
+        for item in Tasks.text_data:
+            await Tasks.graph_instance.process_content_item(item, 'page')
+
+
+    @staticmethod
     async def _build_inter_node_links():
         """
         Creates links between non-content nodes (e.g., keywords, tags, categories).
         """
         graph = Tasks.graph_instance
-        # ... (rest of the link-building logic remains the same) ...
         # 1. Connect keywords to tags if they share content items
         for keyword_name, keyword_items in graph.keyword_content_map.items():
             keyword_id = f"kw_{keyword_name}"
@@ -152,11 +162,7 @@ class Tasks:
         """
         while True:
             try:
-                # The geocoding service now orchestrates the geocoding itself.
-                # We just need to pass it the nodes dictionary.
                 await geocoding_service.get_locations_for_nodes(Tasks.graph_instance.nodes)
-
-                # After geocoding, save the updated graph
                 Tasks._save_graph_to_cache()
             except Exception as e:
                 logger.error(f"An error occurred in the geolocation background service: {e}")
