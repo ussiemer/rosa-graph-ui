@@ -171,7 +171,7 @@ export class App {
             this.originalGraphData = graphData;
 
             // Fetch other core application data concurrently.
-            const textData = await Promise.all([this.dataService.getAllText()]);
+            const textData = await this.dataService.getAllText();
             this.appData.allText = textData;
 
             // Initialize components that are dependent on having loaded application data.

@@ -9,7 +9,7 @@ export class PageRoll {
      */
     constructor(targetElement, allTextData, parentFolderName, title = 'items') {
         this.targetElement = targetElement;
-        this.allTextData = allTextData[0];
+        this.allTextData = allTextData;
         this.parentFolderName = parentFolderName;
         this.title = title;
         this.loadPageRoll();
