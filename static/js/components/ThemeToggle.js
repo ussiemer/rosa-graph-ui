@@ -1,4 +1,3 @@
-// js/components/ThemeToggle.js
 import { getDOMElements } from '../utils/domElements.js';
 
 export class ThemeToggle {

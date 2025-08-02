@@ -1,5 +1,3 @@
-// static/js/components/App.js
-
 // --- 1. Imports ---
 // Utility Imports
 import { getDOMElements } from './utils/domElements.js';
@@ -17,19 +15,6 @@ import { Collapsible } from './components/Collapsible.js';
 import { Navigation } from './components/Navigation.js';
 import { Breadcrumbs } from './components/BreadCrumbs.js';
 import { PageRoll } from './components/PageRoll.js';
-
-// D3 Force local libs (ensure these paths are correct relative to main.js)
-// If you uncomment force settings in ForceGraphConfig, you'll need these
-// import forceCollide from "/static/js/lib/collide.js";
-// import forceManyBody from "/static/js/lib/manyBody.js";
-// import forceLink from "/static/js/lib/link.js";
-// import forceX from "/static/js/lib/x.js";
-// import forceY from "/static/js/lib/y.js";
-// import forceCenter from "/static/js/lib/center.js";
-// import simulation from "/static/js/lib/simulation.js";
-// import { dispatch } from "/static/js/lib/d3-dispatch.mjs";
-// import { quadtree } from "/static/js/lib/d3-quadtree.mjs";
-// import { timer } from "/static/js/lib/d3-timer.mjs";
 
 export class App {
     constructor() {

@@ -1,4 +1,3 @@
-// static/js/components/NodeFilterSearch.js
 import { getDOMElements } from '../utils/domElements.js';
 import { DEFAULT_NUM_CONNECTIONS_THRESHOLD } from '../utils/constants.js';
 

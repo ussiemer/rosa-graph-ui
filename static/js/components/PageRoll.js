@@ -1,4 +1,3 @@
-// js/components/PageRoll.js
 export class PageRoll {
     /**
      * Builds a list of sub-pages (page roll) for a given parent folder.

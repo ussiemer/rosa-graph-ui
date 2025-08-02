@@ -1,4 +1,3 @@
-// js/components/Breadcrumbs.js
 import { getDOMElements } from '../utils/domElements.js';
 import { formatPathSegment } from '../utils/helpers.js';
 

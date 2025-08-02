@@ -1,4 +1,3 @@
-// js/components/Collapsible.js
 export class Collapsible {
     constructor(toggleElement, contentElement, storageKey, initialStateExpanded = false) {
         if (!toggleElement || !contentElement || !storageKey) {

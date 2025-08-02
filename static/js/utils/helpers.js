@@ -1,4 +1,3 @@
-// static/js/utils/helpers.js
 import { NODE_SIZE_BASE } from './constants.js';
 
 /**

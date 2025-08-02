@@ -1,5 +1,3 @@
-// static/js/utils/domElements.js
-
 export function getDOMElements() {
     return {
         // --- General Application Elements ---

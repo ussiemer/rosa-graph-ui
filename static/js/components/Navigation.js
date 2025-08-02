@@ -1,4 +1,3 @@
-// js/components/Navigation.js
 import { getDOMElements } from '../utils/domElements.js';
 import { formatPathSegment } from '../utils/helpers.js';
 

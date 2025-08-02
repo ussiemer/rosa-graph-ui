@@ -1,4 +1,3 @@
-// static/js/components/InfoPanel.js
 import { getDOMElements } from '../utils/domElements.js'; // Import the function
 import { EMOJI_MAP, INFO_PANEL_EXCLUDE_PROPS } from '../utils/constants.js';
 import { fetchWikipediaNodeContent } from '../utils/wikipediaAPI.js';
