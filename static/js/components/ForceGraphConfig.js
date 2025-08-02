@@ -1,7 +1,6 @@
-// static/js/components/ForceGraphConfig.js
 import { EMOJI_MAP, DEFAULT_TEXT_FONT_SIZE_MULTIPLIER, DEFAULT_LINK_WIDTH,
          DEFAULT_ALPHA_DECAY, DEFAULT_VELOCITY_DECAY, DEFAULT_COOLDOWN_TIME,
-         NODE_PADDING_FACTOR, NODE_RADIUS_FACTOR } from '../utils/constants.js';
+         NODE_PADDING_FACTOR, NODE_RADIUS_FACTOR, ZOOM_DEFAULTS } from '../utils/constants.js';
 import { calculateNodeDisplaySize } from '../utils/helpers.js';
 import InfoPanel from './InfoPanel.js';
 import elementResizeDetector from "../libs/element-resize-detector.mjs"
@@ -31,7 +30,7 @@ class ForceGraphConfig {
     init(graphData) {
         const GraphInstance = ForceGraph()(this.graphContainer)
             .graphData(graphData)
-            .zoom(0.777, 42) // Using magic numbers here, consider making these configurable
+            .zoom(ZOOM_DEFAULTS.initial)
             .nodeLabel(node => `<h2 style="color:var(--primary, #007bff);">${EMOJI_MAP[node.type] || ''} ${node.name}</h2><p>Connections: ${node.numConnections}</p>`)
             .nodeCanvasObject(this.drawNodeCanvasObject.bind(this))
             .nodePointerAreaPaint(this.paintNodePointerArea.bind(this))

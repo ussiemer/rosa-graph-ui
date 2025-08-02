@@ -38,7 +38,7 @@ class Config:
     GEOCODE_RATE_LIMIT_PER_SECOND = 7.0
 
     # --- Graph build settings
-    GRAPH_REBUILD_INTERVAL = 7000
+    GRAPH_REBUILD_INTERVAL = 70
 
     # --- Feature Flags ---
     # Set to True to enable keyword analysis with TextBlob

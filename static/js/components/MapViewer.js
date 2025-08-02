@@ -1,19 +1,13 @@
-// static/js/components/MapViewer.js
-
-// This file has been updated to ensure the map's base tiles
-// are loaded as soon as the MapViewer is instantiated.
-
 import { getDOMElements } from '../utils/domElements.js';
 
 class MapViewer {
     /**
      * Initializes the MapViewer. The constructor now directly
      * initializes the Leaflet map and adds the default tile layer.
-     * This ensures tiles load on startup without an explicit call to `init`.
      */
     constructor() {
-        this.dom = getDOMElements(); // Get all DOM elements
-        this.mapElement = this.dom.osmMap; // Access the specific map element
+        this.dom = getDOMElements();
+        this.mapElement = this.dom.osmMap;
         this.map = null;
         this.markers = [];
 
@@ -27,9 +21,6 @@ class MapViewer {
         this.map = L.map(this.mapElement, {
             zoomControl: false // Disable default zoom controls
         }).setView([52.5200, 13.4050], 5); // Set initial view to Berlin
-
-        // Add custom zoom controls to the bottom right
-        L.control.zoom({ position: 'bottomright' }).addTo(this.map);
 
         // Define Base Layers
         const osmStandard = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
@@ -52,8 +43,7 @@ class MapViewer {
         });
 
         // Add the default base layer to the map (e.g., standard OSM)
-        // This is the key change to make tiles load on startup
-        osmStandard.addTo(this.map);
+        cyclOSM.addTo(this.map);
 
         // Create a base maps object for the layer control
         const baseLayers = {
@@ -65,6 +55,12 @@ class MapViewer {
 
         // Add the layer control to the map
         L.control.layers(baseLayers).addTo(this.map);
+
+        // Add a scale bar to the bottom left
+        L.control.scale({ imperial: false, position: 'bottomleft' }).addTo(this.map);
+
+        // Add custom zoom
+        L.control.zoom({ position: 'bottomright' }).addTo(this.map);
     }
 
     /**
@@ -99,4 +95,4 @@ class MapViewer {
     }
 }
 
-export default new MapViewer(); // Export a new instance of the class
+export default new MapViewer();

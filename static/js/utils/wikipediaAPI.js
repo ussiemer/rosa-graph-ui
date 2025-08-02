@@ -1,5 +1,3 @@
-// static/js/utils/wikipediaAPI.js
-
 /**
  * Fetches the plain text extract of a Wikipedia article by its title,
  * trying English first, then German, and falling back to a "not found" message.

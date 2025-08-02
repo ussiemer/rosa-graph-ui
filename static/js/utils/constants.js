@@ -1,10 +1,10 @@
 // static/js/utils/constants.js
 
-export const ZOOM_DEFAULTS = { initial: 0.777, duration: 42, step: 0.77, animation: 210 };
+export const ZOOM_DEFAULTS = { initial: 1.4, duration: 42, step: 0.77, animation: 210 };
 export const PAN_DEFAULTS = { step: 49, animation: 140 };
-export const NODE_SIZE_BASE = 10.5;
+export const NODE_SIZE_BASE = 7;
 export const NODE_PADDING_FACTOR = 0.07;
-export const NODE_RADIUS_FACTOR = 0.15;
+export const NODE_RADIUS_FACTOR = 0.14;
 
 export const EMOJI_MAP = {
     'page': '🗎',
@@ -17,6 +17,7 @@ export const EMOJI_MAP = {
     'organization': '⊛',
     'norp': '👥',
     'time': 'time',
+    'money': '💸',
     'rosa': 'rosa',
     'custom_meta': '🛈',
     'default': '🌐'
