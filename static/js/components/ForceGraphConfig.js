@@ -1,9 +1,19 @@
 import { EMOJI_MAP, DEFAULT_TEXT_FONT_SIZE_MULTIPLIER, DEFAULT_LINK_WIDTH,
          DEFAULT_ALPHA_DECAY, DEFAULT_VELOCITY_DECAY, DEFAULT_COOLDOWN_TIME,
-         NODE_PADDING_FACTOR, NODE_RADIUS_FACTOR, ZOOM_DEFAULTS } from '../utils/constants.js';
+         NODE_PADDING_FACTOR, NODE_RADIUS_FACTOR, ZOOM_DEFAULTS, DEFAULT_CHARGE_DISTANCE_MAX, DEFAULT_CHARGE_DISTANCE_MIN, DEFAULT_LINK_STRENGTH, DEFAULT_CHARGE_STRENGTH, DEFAULT_LINK_DISTANCE_MULTIPLIER, DEFAULT_CATEGORY_LINK_DISTANCE_MULTIPLIER } from '../utils/constants.js';
 import { calculateNodeDisplaySize } from '../utils/helpers.js';
 import InfoPanel from './InfoPanel.js';
-import elementResizeDetector from "../libs/element-resize-detector.mjs"
+import elementResizeDetector from "../libs/element-resize-detector.mjs";
+
+import {
+  forceCollide,
+  forceManyBody,
+  forceLink,
+  forceX,
+  forceY,
+  forceCenter,
+  forceSimulation
+} from '../libs/d3-force.mjs';
 
 class ForceGraphConfig {
     constructor(graphContainer, typeSizeMultipliers, graphInstanceRef) {
@@ -13,13 +23,14 @@ class ForceGraphConfig {
         this.erd = elementResizeDetector({ strategy: 'scroll' });
 
         // D3 Forces (if you decide to use them explicitly, currently commented out in main)
-        // this.forceCollide = forceCollide;
-        // this.forceManyBody = forceManyBody;
-        // this.forceLink = forceLink;
-        // this.forceX = forceX;
-        // this.forceY = forceY;
-        // this.forceCenter = forceCenter;
-        // this.simulation = simulation;
+        this.forceCollide = forceCollide;
+        this.forceManyBody = forceManyBody;
+        this.forceLink = forceLink;
+        this.forceX = forceX;
+        this.forceY = forceY;
+        this.forceCenter = forceCenter;
+        this.simulation = forceSimulation;
+
     }
 
     /**
@@ -51,28 +62,30 @@ class ForceGraphConfig {
                 if (link) {
                     console.log(link);
                 }
+            })
+            .onNodeDrag( node => {
+                // Do something
+                if(node){
+                    console.log(node);
+                }
+            })
+            .onNodeDragEnd(node => {
+                if(node){
+                    console.log('DRAG END')
+                }
             });
 
         // Store the instance in the reference
         this.graphInstanceRef.current = GraphInstance;
 
         // Apply D3 Forces (if uncommented)
-        // GraphInstance.d3Force('charge', this.forceManyBody()
-        //     .strength(node => chargeStrength * Math.sqrt(node.size || 1))
-        //     .distanceMin(chargeDistanceMin)
-        //     .distanceMax(chargeDistanceMax)
-        // );
-        // GraphInstance.d3Force('link', this.forceLink()
-        //     .distance(link => link.type === 'post' ? catgoryLinkDistanceMultiplier : linkDistanceMultiplier)
-        //     .strength(linkStrength)
-        // );
-        // GraphInstance.d3Force('collide', this.forceCollide(node => node.size || 5));
+        GraphInstance.d3Force('collide', this.forceCollide(node => node.size * 0.77 || 7));
 
+        // Element Resize Detector for the graphContainer
         this.erd.listenTo(this.graphContainer, el => {
             GraphInstance.width(el.offsetWidth);
             GraphInstance.height(el.offsetHeight);
-
-            GraphInstance.centerAt(0, 0, 1000); // Example
+            GraphInstance.centerAt(0, 0, 1000);
         });
 
         return GraphInstance;
