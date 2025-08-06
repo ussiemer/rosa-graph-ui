@@ -15,7 +15,7 @@ export const EMOJI_MAP = {
     'person': '👤',
     'organization': '⊛',
     'norp': '👥',
-    'time': 'time',
+    'date': '📅',
     'money': '💸',
     'rosa': 'rosa',
     'custom_meta': '🛈',

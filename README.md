@@ -105,6 +105,13 @@ You can add **any** meta-information and use it in your markdown file.
 
 Meta information will render and connect to nodes.
 
+## pip install nodeenv
+add text desc
+
+'''
+nodeenv -p
+'''
+
 ### Licenses
 
 * Markdown (BSD 3-Clause License)

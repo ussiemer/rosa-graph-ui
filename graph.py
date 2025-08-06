@@ -22,6 +22,8 @@ class Graph:
         self.person_content_map: Dict[str, Set[str]] = defaultdict(set)
         self.org_content_map: Dict[str, Set[str]] = defaultdict(set)
         self.norp_content_map: Dict[str, Set[str]] = defaultdict(set)
+        self.custom_meta_content_map: Dict[str, Set[str]] = defaultdict(set)
+        self.date_content_map: Dict[str, Set[str]] = defaultdict(set)
 
     async def process_content_item(self, item: Dict[str, Any], content_type: str):
         """
@@ -45,6 +47,15 @@ class Graph:
 
         for category in item.get('categories', []):
             self._add_entity_node('category', category, page_id)
+
+        # Handle custom_meta as a dictionary
+        if 'custom_meta' in item and isinstance(item['custom_meta'], dict):
+            for key, value in item['custom_meta'].items():
+                self._add_entity_node('custom_meta', key, page_id)
+
+        # Handle date as a single value
+        if 'date' in item:
+            self._add_entity_node('date', str(item['date']), page_id)
 
         # Process text content for named entities (keywords, locations, persons, etc.)
         try:
@@ -88,6 +99,9 @@ class Graph:
             if node_type == 'location':
                 node.update({'lat': 0, 'lon': 0})
 
+            if node_type in ['custom_meta', 'date']:
+                node['size'] = 12
+
             self.nodes[node_id] = node
 
         self._add_link(source_page_id, node_id, Config.LINK_COLORS.get(node_type, '#CCCCCC'))
@@ -100,6 +114,8 @@ class Graph:
         elif node_type == 'organization': self.org_content_map[node_name].add(source_page_id)
         elif node_type == 'keyword': self.keyword_content_map[node_name].add(source_page_id)
         elif node_type == 'norp': self.norp_content_map[node_name].add(source_page_id)
+        elif node_type == 'custom_meta': self.custom_meta_content_map[node_name].add(source_page_id)
+        elif node_type == 'date': self.date_content_map[node_name].add(source_page_id)
 
     def _add_link(self, source_id: str, target_id: str, color: str = '#999'):
         """Adds a link between two nodes, checking for duplicates."""
