@@ -1,19 +1,10 @@
 ---
 title: "Rosa Luxemburg: Hundepolitik (Mai 1916)"
 author: "Rosa Luxemburg"
-date: 2025-06-24 22:16
+date: 1916-05-24 13:12
 type: page
 ---
-Rosa Luxemburg: Hundepolitik (Mai 1916)
-MIA
->
-Deutsch
->
-Marxisten
->
-Luxemburg
-Rosa Luxemburg
-Hundepolitik
+# Rosa Luxemburg: Hundepolitik (Mai 1916)
 
 (Mai 1916)
 Illegales Flugblatt vom Mai 1916.
