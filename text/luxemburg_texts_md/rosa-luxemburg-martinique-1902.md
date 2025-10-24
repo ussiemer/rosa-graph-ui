@@ -1,18 +1,15 @@
 ---
 title: "Rosa Luxemburg: Martinique (1902)"
 author: "Rosa Luxemburg"
-date: 2025-06-24 22:16
+date: 1902-05-15 13:12
 type: page
+written: "After the volanic eruption in May 1902 at the port of St. Pierre."
+published:
+    - "Leipziger Volkszeitung, May 15, 1902."
+
 ---
-Rosa Luxemburg: Martinique (1902)
-Rosa Luxemburg
-Martinique
-(May 1902)
-Written:
-After the volanic eruption in May 1902 at the port of St. Pierre.
-First Published:
-Leipziger Volkszeitung
-, May 15, 1902.
+# Rosa Luxemburg: Martinique (1902)
+
 Translated:
 David Wolff,
 News & Letters
